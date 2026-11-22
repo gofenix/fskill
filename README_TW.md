@@ -14,21 +14,18 @@
 
 ## 技能
 
-fskill 採用 **9 個精簡工作流 + 8 條 `pstack` 風格工程原則 + 確定性腳本**。單條技能透過 `/name` 或 `$name` 進入；`think`、`hunt`、`check` 在任務本身符合時也會自動啟用，其餘 6 條僅在顯式呼叫或進入 `/f-mode` 後執行。以 [Waza](https://github.com/tw93/Waza) 為基礎，融合 [Matt Pocock skills](https://github.com/mattpocock/skills) 與 [pstack](https://github.com/cursor/plugins/tree/main/pstack) 的原則化設計；完整來源見下方授權說明。
+fskill 保留 **8 個依技能按需載入的精簡工作流 + 確定性腳本**，把 `pstack` 風格工程原則直接融入對應工作流。單條技能透過 `/name` 或 `$name` 進入；`think`、`hunt`、`check` 在任務本身符合時也會自動啟用，其餘 5 條僅在顯式呼叫時執行。以 [Waza](https://github.com/tw93/Waza) 為基礎，融合 [Matt Pocock skills](https://github.com/mattpocock/skills) 與 [pstack](https://github.com/cursor/plugins/tree/main/pstack) 的原則化設計；完整來源見下方授權說明。
 
 | 技能 | 分組 | 它做什麼 |
 | :--- | :--- | :--- |
-| [`/f-mode`](skills/f-mode/SKILL.md) | 路由 | 顯式開啟，依目標在目前會話選用工作流並參考內建工程原則。 |
-| [`/think`](skills/think/SKILL.md) | 想清楚 | 動手前方案規劃、價值判斷（放棄/保留/轉向）、範圍分類與 `grill me` 壓測。 |
-| [`/hunt`](skills/hunt/SKILL.md) | 找問題 | 用執行期證據查實根因；指標已定時單假設對照驗證。 |
-| [`/check`](skills/check/SKILL.md) | 做檢查 | 審 diff/PR、發版價值判斷、發布產物門禁、專案審計與事故重放。 |
+| [`/think`](skills/think/SKILL.md) | 想清楚 | 動手前方案規劃、價值判斷（放棄/保留/轉向）、範圍分類、`grill me` 與先減後增/結構約束。 |
+| [`/hunt`](skills/hunt/SKILL.md) | 找問題 | 用執行期證據查實根因、先紅後綠驗證與單假設指標對照（含基線口徑）。 |
+| [`/check`](skills/check/SKILL.md) | 做檢查 | 審 diff/PR、真實驗收、發版價值判斷、發布產物門禁、專案審計與事故重放。 |
 | [`/ui`](skills/ui/SKILL.md) | 介面 | 做出有方向感、反 AI slop 的介面，依真實算繪與截圖驗收（顯式呼叫）。 |
 | [`/learn`](skills/learn/SKILL.md) [`/write`](skills/write/SKILL.md) | 讀和寫 | 抓取 URL/PDF 與一手調研；去掉中英文與發布說明 AI 味（顯式呼叫）。 |
 | [`/handoff`](skills/handoff/SKILL.md) [`/health`](skills/health/SKILL.md) | 下次還能用 | 會話交接與現況核對；Agent 設定/hooks/MCP/省 token 工具體檢與規則瘦身（顯式呼叫）。 |
 
-**8 條工程原則（[`skills/f-mode/references/principles.md`](skills/f-mode/references/principles.md)，依技能載入）：** 先減後增 · 質疑前提 · 先證根因 · 真實驗收 · 行為測試 · 解釋數字 · 結構防復發 · 邊界與單向門
-
-輸入 `/f-mode`（Codex 用 `$f-mode`，外掛用 `/fskill:f-mode`）進入，再直接描述任務；目前會話內持續自動選技能。`/f-mode off` 退出，`/f-mode status` 查看狀態。直接 `/hunt` 等命令優先，不關閉 f-mode。新會話預設關閉；選路不擴大操作授權。完整路由見 [skills/RESOLVER.md](skills/RESOLVER.md)。
+完整觸發對照與呼叫邊界見 [skills/RESOLVER.md](skills/RESOLVER.md)。
 
 ## 安裝
 
@@ -38,7 +35,7 @@ fskill 採用 **9 個精簡工作流 + 8 條 `pstack` 風格工程原則 + 確�
 npx skills add gofenix/fskill -a claude-code codex cursor -g -y
 ```
 
-技能統一存放在 `~/.agents/skills` 共享目錄，Claude Code 透過符號連結接入，Codex、Cursor、Gemini CLI、Copilot、Amp、Kimi Code CLI 以及其他能讀這個目錄的 Agent 都會讀到這 9 個工作流。僅限顯式呼叫的工作流只在 `/ui`、`$ui` 等明確點名或 `/f-mode` 內進入。有自己技能目錄的 Agent 在 `-a` 後面寫上它的 ID，比如 `antigravity-cli` 或 `qwen-code`，後續透過 `npx skills update -g -y` 保持更新。也可以直接告訴你的 Agent 幫你安裝：
+技能統一存放在 `~/.agents/skills` 共享目錄，Claude Code 透過符號連結接入，Codex、Cursor、Gemini CLI、Copilot、Amp、Kimi Code CLI 以及其他能讀這個目錄的 Agent 都會讀到這 8 個工作流。僅限顯式呼叫的工作流只在 `/ui`、`$ui`、`/write` 等明確點名時進入。有自己技能目錄的 Agent 在 `-a` 後面寫上它的 ID，比如 `antigravity-cli` 或 `qwen-code`，後續透過 `npx skills update -g -y` 保持更新。也可以直接告訴你的 Agent 幫你安裝：
 > 閱讀 https://github.com/gofenix/fskill/blob/main/llms.txt 幫我安裝 fskill
 
 **宿主外掛方式**，如果你更習慣使用宿主自有的更新指令（技能帶有命名空間前綴，如 `/fskill:check`）：
@@ -122,7 +119,7 @@ Codex 顯示剩餘額度，上方 Claude Code 狀態列顯示已用百分比（�
   # 行為防錯守則：全域常駐約束（先看再改、不隨意擴大範圍、不主動輸出冗餘總結）
   bash "$FSKILL_RULE_SCRIPT" anti-patterns claude-code
 
-  # 技能路由提示：think/hunt/check 可按任務自動進入，其餘顯式呼叫；進入 /f-mode 後按目標選技能
+  # 技能路由提示：think/hunt/check 可按任務自動進入，其餘顯式呼叫
   bash "$FSKILL_RULE_SCRIPT" fskill-routing claude-code
 
   # 日常清晰表達：術語統一、條件明確、保留不確定性
@@ -139,9 +136,9 @@ Codex 顯示剩餘額度，上方 Claude Code 狀態列顯示已用百分比（�
 
 ## 為什麼做 fskill
 
-fskill 是 gofenix 自己的技能集，結合 [tw93/Waza](https://github.com/tw93/Waza) 的工具腳本與 [pstack](https://github.com/cursor/plugins/tree/main/pstack) 的原則化設計，保留 **9 個精簡工作流**（`f-mode`、`think`、`hunt`、`check`、`ui`、`learn`、`write`、`handoff`、`health`）、內建於 [`skills/f-mode/references/principles.md`](skills/f-mode/references/principles.md) 的 **8 條短工程原則**與確定性檢查腳本。
+fskill 是 gofenix 自己的技能集，結合 [tw93/Waza](https://github.com/tw93/Waza) 的工具腳本與 [pstack](https://github.com/cursor/plugins/tree/main/pstack) 的原則化設計，保留 **8 個精簡工作流**（`think`、`hunt`、`check`、`ui`、`learn`、`write`、`handoff`、`health`），把核心工程原則直接內嵌進對應工作流，並搭配確定性檢查腳本。
 
-每條技能都能用 `/name` 或 `$name` 呼叫；`think`、`hunt`、`check` 會依任務自動啟用，其餘 6 條只在顯式呼叫或 `/f-mode` 內開始。
+每條技能都能用 `/name` 或 `$name` 呼叫；`think`、`hunt`、`check` 會依任務自動啟用，其餘 5 條僅限顯式呼叫。
 
 ## 移除
 

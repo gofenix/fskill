@@ -14,21 +14,18 @@
 
 ## Skills
 
-fskill pairs **9 lean workflow skills** with **8 `pstack`-style engineering principles** and deterministic helper scripts. Start any workflow with `/name` or `$name`. `think`, `hunt`, and `check` also activate automatically when the task calls for them; the other six stay explicit-only. Refined from [tw93/Waza](https://github.com/tw93/Waza), [Matt Pocock skills](https://github.com/mattpocock/skills), and [pstack](https://github.com/cursor/plugins/tree/main/pstack).
+fskill keeps **8 lean workflow skills** with `pstack`-style engineering principles built directly into the workflows, plus deterministic helper scripts. Start any workflow with `/name` or `$name`. `think`, `hunt`, and `check` also activate automatically when the task calls for them; the other five stay explicit-only. Refined from [tw93/Waza](https://github.com/tw93/Waza), [Matt Pocock skills](https://github.com/mattpocock/skills), and [pstack](https://github.com/cursor/plugins/tree/main/pstack).
 
 | Skill | When | What it does |
 | :--- | :--- | :--- |
-| [`/f-mode`](skills/f-mode/SKILL.md) | Route | Enter explicitly, then select one workflow below and consult built-in engineering principles. |
-| [`/think`](skills/think/SKILL.md) | Decide | Pre-implementation plan, value judgment (`Drop/Keep/Pivot`), scope triage, and `grill me` pressure testing. |
-| [`/hunt`](skills/hunt/SKILL.md) | Find the problem | Root-cause debugging with runtime evidence, plus single-hypothesis metric optimization. |
-| [`/check`](skills/check/SKILL.md) | Review | Evidence-backed diff/PR review, release judgment, audit signals, and incident replay. |
+| [`/think`](skills/think/SKILL.md) | Decide | Pre-implementation plan, value judgment (`Drop/Keep/Pivot`), scope triage, `grill me`, and subtraction/structure checks. |
+| [`/hunt`](skills/hunt/SKILL.md) | Find the problem | Root-cause debugging with runtime proof, red-to-green tests, and single-hypothesis metric optimization. |
+| [`/check`](skills/check/SKILL.md) | Review | Evidence-backed diff/PR review, live verification, release judgment, audit signals, and incident replay. |
 | [`/ui`](skills/ui/SKILL.md) | Interface | Distinctive, non-slop frontend UI design, motion, and real-render verification (explicit call). |
 | [`/learn`](skills/learn/SKILL.md) [`/write`](skills/write/SKILL.md) | Read and write | Fetch one URL/PDF or synthesize primary sources; de-AI prose and release notes (explicit call). |
 | [`/handoff`](skills/handoff/SKILL.md) [`/health`](skills/health/SKILL.md) | Keep | Compact session handoff, agent config/hooks/MCP/token-tool audits, and rule pruning (explicit call). |
 
-**8 engineering principles ([`skills/f-mode/references/principles.md`](skills/f-mode/references/principles.md), loaded by skill):** Subtract before you add · Attack the premise · Fix root causes · Prove it works · Test behavior · Explain the number · Encode lessons in structure · Respect boundaries
-
-Enter `/f-mode` (Codex: `$f-mode`; plugin: `/fskill:f-mode`) once, then describe your tasks normally. It routes within this session until `/f-mode off`; `/f-mode status` reports state. Direct commands such as `/hunt` take priority without closing f-mode. New sessions start off. Mode selects workflows, not action permissions. See [skills/RESOLVER.md](skills/RESOLVER.md) for the full trigger map.
+See [skills/RESOLVER.md](skills/RESOLVER.md) for the full trigger map and boundaries.
 
 ## Install
 
@@ -38,7 +35,7 @@ Enter `/f-mode` (Codex: `$f-mode`; plugin: `/fskill:f-mode`) once, then describe
 npx skills add gofenix/fskill -a claude-code codex cursor -g -y
 ```
 
-One copy lands in `~/.agents/skills`, the shared skills directory. Claude Code is symlinked in; Codex, Cursor, Gemini CLI, Copilot, Amp, Kimi Code CLI, and every other agent that reads that directory picks up the 9 workflow skills. Explicit-only workflows start only on `/ui`, `$ui`, or inside `/f-mode`. Agents with a private skills directory take their id after `-a` (for example `antigravity-cli` or `qwen-code`). Update with `npx skills update -g -y`. You can also tell your agent to install it:
+One copy lands in `~/.agents/skills`, the shared skills directory. Claude Code is symlinked in; Codex, Cursor, Gemini CLI, Copilot, Amp, Kimi Code CLI, and every other agent that reads that directory picks up all 8 workflow skills. Explicit-only workflows start only on `/ui`, `$ui`, `/write`, etc. Agents with a private skills directory take their id after `-a` (for example `antigravity-cli` or `qwen-code`). Update with `npx skills update -g -y`. You can also tell your agent to install it:
 > Install fskill for me by reading https://github.com/gofenix/fskill/blob/main/llms.txt
 
 **Host plugin**, if you prefer the host's own update command (skills are namespaced, `/fskill:check`)
@@ -59,7 +56,7 @@ codex plugin add fskill@fskill
 
 ## Chaining Skills
 
-Outside f-mode, you decide the order. Each skill stops when its outcome is done. Call the next one with `/name` or `$name`.
+You decide the order. Each skill stops when its outcome is done. Call the next one with `/name` or `$name`.
 
 **Common workflows:**
 
@@ -122,7 +119,7 @@ Optional rules apply beyond skill invocations when installed into your agent's p
   # Anti-patterns: always-on cross-skill guardrails (read before acting, no scope creep, no unsolicited summaries)
   bash "$FSKILL_RULE_SCRIPT" anti-patterns claude-code
 
-  # Routing hint: think/hunt/check may auto-enter on matching tasks; explicit commands for the rest, goal-based routing inside /f-mode
+  # Routing hint: think/hunt/check may auto-enter on matching tasks; explicit commands for the rest
   bash "$FSKILL_RULE_SCRIPT" fskill-routing claude-code
 
   # Clear everyday replies: consistent terms, explicit conditions, preserved uncertainty
@@ -139,9 +136,9 @@ Optional rules apply beyond skill invocations when installed into your agent's p
 
 ## Why
 
-fskill is gofenix's skill set, built from [tw93/Waza](https://github.com/tw93/Waza)'s tooling and [pstack](https://github.com/cursor/plugins/tree/main/pstack)'s principle-first design. Instead of bloating contexts with textbook multi-file SOPs that frontier models already know, it keeps **9 lean workflows** (`f-mode`, `think`, `hunt`, `check`, `ui`, `learn`, `write`, `handoff`, `health`), concise built-in engineering principles in [`skills/f-mode/references/principles.md`](skills/f-mode/references/principles.md), and deterministic scripts for checks models shouldn't guess.
+fskill is gofenix's skill set, built from [tw93/Waza](https://github.com/tw93/Waza)'s tooling and [pstack](https://github.com/cursor/plugins/tree/main/pstack)'s principle-first design. Instead of bloating contexts with textbook multi-file SOPs that frontier models already know, it keeps **8 lean workflows** (`think`, `hunt`, `check`, `ui`, `learn`, `write`, `handoff`, `health`) with concise engineering principles embedded by skill, plus deterministic scripts for checks models shouldn't guess.
 
-Enter any skill with `/name` or `$name`. `think`, `hunt`, and `check` trigger on matching tasks; the other six wait for an explicit call.
+Enter any skill with `/name` or `$name`. `think`, `hunt`, and `check` trigger on matching tasks; the other five wait for an explicit call.
 
 ## Uninstall
 

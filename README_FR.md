@@ -14,21 +14,18 @@
 
 ## Compétences (Skills)
 
-fskill associe **9 workflows épurés**, **8 principes d'ingénierie inspirés de `pstack`** et des scripts déterministes. Chaque compétence s'appelle via `/name` ou `$name` ; `think`, `hunt` et `check` se déclenchent aussi selon la tâche, tandis que les six autres restent sur appel explicite ou via `/f-mode`. Inspiré de [Waza](https://github.com/tw93/Waza), [Matt Pocock skills](https://github.com/mattpocock/skills) et [pstack](https://github.com/cursor/plugins/tree/main/pstack).
+fskill réunit **8 workflows épurés** intégrant directement les principes d'ingénierie `pstack` et des scripts déterministes. Chaque compétence s'appelle via `/name` ou `$name` ; `think`, `hunt` et `check` se déclenchent aussi selon la tâche, tandis que les cinq autres restent sur appel explicite. Inspiré de [Waza](https://github.com/tw93/Waza), [Matt Pocock skills](https://github.com/mattpocock/skills) et [pstack](https://github.com/cursor/plugins/tree/main/pstack).
 
 | Compétence | Groupe | Ce qu'elle fait |
 | :--- | :--- | :--- |
-| [`/f-mode`](skills/f-mode/SKILL.md) | Route | Entrer explicitement pour choisir le workflow et consulter les principes d'ingénierie intégrés. |
-| [`/think`](skills/think/SKILL.md) | Décider | Cadrage avant action, jugement de valeur (`Drop/Keep/Pivot`), tri de périmètre et `grill me`. |
-| [`/hunt`](skills/hunt/SKILL.md) | Trouver le problème | Diagnostic de cause racine par preuve d'exécution et optimisation à une hypothèse par mesure. |
-| [`/check`](skills/check/SKILL.md) | Vérifier | Revue de diff/PR fondée sur les preuves, verdict de release, audit de projet et rejeu d'incidents. |
+| [`/think`](skills/think/SKILL.md) | Décider | Cadrage avant action, jugement de valeur (`Drop/Keep/Pivot`), tri, `grill me`, soustraction et structure. |
+| [`/hunt`](skills/hunt/SKILL.md) | Trouver le problème | Diagnostic de cause racine par preuve d'exécution, tests rouge-vert et optimisation à une hypothèse. |
+| [`/check`](skills/check/SKILL.md) | Vérifier | Revue de diff/PR fondée sur les preuves, vérification réelle, verdict de release, audit et rejeu d'incidents. |
 | [`/ui`](skills/ui/SKILL.md) | Interface | UI soignée sans AI slop, mouvement et contrôle sur rendu réel (appel explicite). |
 | [`/learn`](skills/learn/SKILL.md) [`/write`](skills/write/SKILL.md) | Lire et écrire | Extraction URL/PDF et synthèse multi-sources ; réécriture sans style IA et notes de version (appel explicite). |
 | [`/handoff`](skills/handoff/SKILL.md) [`/health`](skills/health/SKILL.md) | Réutiliser | Passation compacte et audit déterministe de config agent, hooks/MCP et élagage de règles (appel explicite). |
 
-**8 principes d'ingénierie ([`skills/f-mode/references/principles.md`](skills/f-mode/references/principles.md), chargés par compétence) :** Soustraire avant d'ajouter · Attaquer le postulat · Prouver la cause racine · Prouver en condition réelle · Tester le comportement · Expliquer les chiffres · Encoder dans la structure · Respecter les frontières
-
-Entrez `/f-mode` (Codex : `$f-mode`, plugin : `/fskill:f-mode`), puis décrivez vos tâches normalement. Le routage reste actif dans cette session jusqu'à `/f-mode off`. `/f-mode status` affiche l'état. Les commandes directes sont prioritaires sans fermer f-mode. Une nouvelle session démarre sans f-mode. Les autorisations d'action ne changent pas. Table complète : [skills/RESOLVER.md](skills/RESOLVER.md).
+Table complète des déclencheurs et frontières : [skills/RESOLVER.md](skills/RESOLVER.md).
 
 ## Installation
 
@@ -38,7 +35,7 @@ Entrez `/f-mode` (Codex : `$f-mode`, plugin : `/fskill:f-mode`), puis décrivez 
 npx skills add gofenix/fskill -a claude-code codex cursor -g -y
 ```
 
-Les compétences sont installées dans `~/.agents/skills`. Claude Code y accède via un lien symbolique ; Codex, Cursor, Gemini CLI, Copilot, Amp, Kimi Code CLI et tout autre agent lisant ce dossier lisent les 9 workflows. Les workflows explicites ne démarrent que via `/ui`, `$ui` ou dans `/f-mode`. Les agents dotés d'un dossier privé prennent leur identifiant après `-a` (ex. `antigravity-cli` ou `qwen-code`). Mise à jour via `npx skills update -g -y`. Vous pouvez aussi demander directement à votre agent de l'installer :
+Les compétences sont installées dans `~/.agents/skills`. Claude Code y accède via un lien symbolique ; Codex, Cursor, Gemini CLI, Copilot, Amp, Kimi Code CLI et tout autre agent lisant ce dossier lisent les 8 workflows. Les workflows explicites ne démarrent que via `/ui`, `$ui`, `/write`, etc. Les agents dotés d'un dossier privé prennent leur identifiant après `-a` (ex. `antigravity-cli` ou `qwen-code`). Mise à jour via `npx skills update -g -y`. Vous pouvez aussi demander directement à votre agent de l'installer :
 > Lis https://github.com/gofenix/fskill/blob/main/llms.txt et installe fskill pour moi
 
 **En tant que plugin hôte** (les compétences sont préfixées, ex. `/fskill:check`) :
@@ -139,9 +136,9 @@ Les règles optionnelles s'appliquent au-delà des appels de compétences une fo
 
 ## Pourquoi fskill
 
-fskill associe les scripts déterministes de [tw93/Waza](https://github.com/tw93/Waza) à l'approche par principes de [pstack](https://github.com/cursor/plugins/tree/main/pstack) : **9 workflows légers** (`f-mode`, `think`, `hunt`, `check`, `ui`, `learn`, `write`, `handoff`, `health`) et 8 principes courts regroupés dans [`skills/f-mode/references/principles.md`](skills/f-mode/references/principles.md), sans procédures redondantes que les modèles actuels savent déjà faire.
+fskill associe les scripts déterministes de [tw93/Waza](https://github.com/tw93/Waza) à l'approche par principes de [pstack](https://github.com/cursor/plugins/tree/main/pstack) : **8 workflows légers** (`think`, `hunt`, `check`, `ui`, `learn`, `write`, `handoff`, `health`) avec leurs principes intégrés directement par compétence, sans procédures redondantes.
 
-Chaque compétence s'appelle par `/name` ou `$name` ; `think`, `hunt` et `check` se lancent aussi d'eux-mêmes quand la tâche correspond, les six autres seulement sur appel explicite.
+Chaque compétence s'appelle par `/name` ou `$name` ; `think`, `hunt` et `check` se lancent aussi d'eux-mêmes quand la tâche correspond, les cinq autres seulement sur appel explicite.
 
 ## Désinstallation
 

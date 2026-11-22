@@ -14,21 +14,18 @@
 
 ## Skills
 
-fskill verbindet **9 schlanke Workflow-Skills**, **8 Engineering-Prinzipien im Stil von `pstack`** und deterministische Skripte. Jeder Skill startet per `/name` oder `$name`; `think`, `hunt` und `check` greifen bei passender Aufgabe automatisch, die übrigen sechs nur nach ausdrücklichem Aufruf oder im aktiven `/f-mode`. Abgeleitet aus [Waza](https://github.com/tw93/Waza), [Matt Pocock skills](https://github.com/mattpocock/skills) und [pstack](https://github.com/cursor/plugins/tree/main/pstack).
+fskill bündelt **8 schlanke Workflow-Skills** mit direkt eingebetteten `pstack`-Prinzipien und deterministischen Skripten. Jeder Skill startet per `/name` oder `$name`; `think`, `hunt` und `check` greifen bei passender Aufgabe automatisch, die übrigen fünf nur nach ausdrücklichem Aufruf. Abgeleitet aus [Waza](https://github.com/tw93/Waza), [Matt Pocock skills](https://github.com/mattpocock/skills) und [pstack](https://github.com/cursor/plugins/tree/main/pstack).
 
 | Skill | Gruppe | Was er tut |
 | :--- | :--- | :--- |
-| [`/f-mode`](skills/f-mode/SKILL.md) | Route | Ausdrücklich aktivieren, um je nach Ziel den passenden Workflow mit integrierten Prinzipien zu wählen. |
-| [`/think`](skills/think/SKILL.md) | Richtung | Planung vorab, Werturteil (`Drop/Keep/Pivot`), Scope-Triage und `grill me`. |
-| [`/hunt`](skills/hunt/SKILL.md) | Problem finden | Ursachenanalyse mit Laufzeitbeleg sowie Einzelhypothesen-Optimierung für feste Metriken. |
-| [`/check`](skills/check/SKILL.md) | Prüfen | Evidenzbasierter Diff-/PR-Review, Release-Bewertung, Projekt-Audit und Incident-Replay. |
+| [`/think`](skills/think/SKILL.md) | Richtung | Planung vorab, Werturteil (`Drop/Keep/Pivot`), Scope-Triage, `grill me` und Kürzen/Strukturregeln. |
+| [`/hunt`](skills/hunt/SKILL.md) | Problem finden | Ursachenanalyse mit Laufzeitbeleg, Red-to-Green-Tests sowie Einzelhypothesen-Optimierung mit Baseline-Angabe. |
+| [`/check`](skills/check/SKILL.md) | Prüfen | Evidenzbasierter Diff-/PR-Review, reale Verifikation, Release-Bewertung, Projekt-Audit und Incident-Replay. |
 | [`/ui`](skills/ui/SKILL.md) | Oberfläche | Eigenständige, slop-freie UI, Motion und echte Render-Prüfung (ausdrücklicher Aufruf). |
 | [`/learn`](skills/learn/SKILL.md) [`/write`](skills/write/SKILL.md) | Lesen und schreiben | URL/PDF abrufen, Primärquellen verdichten; AI-Ton und Release Notes glätten (ausdrücklicher Aufruf). |
 | [`/handoff`](skills/handoff/SKILL.md) [`/health`](skills/health/SKILL.md) | Wiederverwenden | Kompakte Übergabe sowie deterministisches Audit für Agent-Konfig, Hooks/MCP und Regel-Pruning (ausdrücklicher Aufruf). |
 
-**8 Engineering-Prinzipien ([`skills/f-mode/references/principles.md`](skills/f-mode/references/principles.md), per Skill geladen):** Erst kürzen, dann ergänzen · Prämisse angreifen · Grundursache beweisen · Echt verifizieren · Verhalten testen · Zahlen erklären · In Struktur verankern · Grenzen und Einbahnstraßen achten
-
-Mit `/f-mode` (Codex: `$f-mode`, Plugin: `/fskill:f-mode`) starten und Aufgaben normal beschreiben. Die Auswahl bleibt in dieser Sitzung bis `/f-mode off` aktiv. `/f-mode status` zeigt den Zustand. Direkte Befehle haben Vorrang und lassen f-mode aktiv. Neue Sitzungen starten ohne f-mode. Aktionsberechtigungen bleiben unverändert. Vollständiges Routing: [skills/RESOLVER.md](skills/RESOLVER.md).
+Vollständige Trigger und Grenzen: [skills/RESOLVER.md](skills/RESOLVER.md).
 
 ## Installation
 
@@ -38,7 +35,7 @@ Mit `/f-mode` (Codex: `$f-mode`, Plugin: `/fskill:f-mode`) starten und Aufgaben 
 npx skills add gofenix/fskill -a claude-code codex cursor -g -y
 ```
 
-Skills landen zentral in `~/.agents/skills`. Claude Code bindet sie per Symlink ein; Codex, Cursor, Gemini CLI, Copilot, Amp, Kimi Code CLI und alle Agenten, die dieses Verzeichnis nutzen, laden die 9 Workflows. Explizite Workflows starten nur über `/ui`, `$ui` oder im `/f-mode`. Agenten mit eigenem Skill-Verzeichnis gibst du nach `-a` mit ihrer ID an (zum Beispiel `antigravity-cli` oder `qwen-code`). Aktualisierung über `npx skills update -g -y`. Du kannst deinen Agenten auch direkt mit der Installation beauftragen:
+Skills landen zentral in `~/.agents/skills`. Claude Code bindet sie per Symlink ein; Codex, Cursor, Gemini CLI, Copilot, Amp, Kimi Code CLI und alle Agenten, die dieses Verzeichnis nutzen, laden alle 8 Workflows. Explizite Workflows starten nur über `/ui`, `$ui`, `/write` usw. Agenten mit eigenem Skill-Verzeichnis gibst du nach `-a` mit ihrer ID an (zum Beispiel `antigravity-cli` oder `qwen-code`). Aktualisierung über `npx skills update -g -y`. Du kannst deinen Agenten auch direkt mit der Installation beauftragen:
 > Lies https://github.com/gofenix/fskill/blob/main/llms.txt und installiere fskill für mich
 
 **Host-Plugin-Methode** (Skills erhalten ein Namespace-Präfix, z. B. `/fskill:check`):
@@ -59,7 +56,7 @@ codex plugin add fskill@fskill
 
 ## Skill-Kombinationen
 
-Außerhalb von f-mode bestimmst du die Reihenfolge. Jeder Skill stoppt, wenn sein Ergebnis da ist. Den nächsten rufst du mit `/name` oder `$name` auf.
+Du bestimmst die Reihenfolge. Jeder Skill stoppt, wenn sein Ergebnis da ist. Den nächsten rufst du mit `/name` oder `$name` auf.
 
 **Typische Workflows:**
 
@@ -139,9 +136,9 @@ Optionale Regeln wirken auch außerhalb von Skill-Aufrufen, sobald sie in den da
 
 ## Warum fskill
 
-fskill verbindet [tw93/Waza](https://github.com/tw93/Waza)-Skripte mit dem prinzipienorientierten Aufbau von [pstack](https://github.com/cursor/plugins/tree/main/pstack): **9 schlanke Workflows** (`f-mode`, `think`, `hunt`, `check`, `ui`, `learn`, `write`, `handoff`, `health`) und 8 kurze Prinzipien in [`skills/f-mode/references/principles.md`](skills/f-mode/references/principles.md), ohne Handbuch-Ballast, den moderne Modelle bereits beherrschen.
+fskill verbindet [tw93/Waza](https://github.com/tw93/Waza)-Skripte mit dem prinzipienorientierten Aufbau von [pstack](https://github.com/cursor/plugins/tree/main/pstack): **8 schlanke Workflows** (`think`, `hunt`, `check`, `ui`, `learn`, `write`, `handoff`, `health`) mit direkt eingebetteten Prinzipien statt Handbuch-Ballast.
 
-Jeder Skill ist über `/name` oder `$name` aufrufbar; `think`, `hunt` und `check` starten auch von selbst, die übrigen sechs nur ausdrücklich.
+Jeder Skill ist über `/name` oder `$name` aufrufbar; `think`, `hunt` und `check` starten auch von selbst, die übrigen fünf nur ausdrücklich.
 
 ## Deinstallation
 

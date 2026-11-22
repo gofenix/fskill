@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "fskill",
-  "description": "Personal skill collection for Claude Code, Codex, Antigravity, OpenCode, and Pi: 9 lean workflow skills with explicit /f-mode routing and built-in engineering principles. think, hunt, and check also trigger on matching tasks; the remaining six stay explicit-only.",
+  "description": "Personal skill collection for Claude Code, Codex, Antigravity, OpenCode, and Pi: 8 lean workflow skills with built-in engineering principles. think, hunt, and check trigger on matching tasks; ui, learn, write, handoff, and health stay explicit-only.",
   "owner": {
     "name": "gofenix",
     "email": "gofenix@users.noreply.github.com"
@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "fskill",
-      "description": "Installs the full fskill toolkit: 9 lean workflow skills with built-in engineering principles under the fskill namespace (/fskill:think, /fskill:check, /fskill:ui, etc.). For one skill on Claude Code v2.1.143 or newer, use /plugin install fskill-<name>@fskill.",
+      "description": "Installs the full fskill toolkit: 8 lean workflow skills with built-in engineering principles under the fskill namespace (/fskill:think, /fskill:check, /fskill:ui, etc.). For one skill on Claude Code v2.1.143 or newer, use /plugin install fskill-<name>@fskill.",
       "version": "3.39.0",
       "category": "development",
       "source": "./",
@@ -28,20 +28,8 @@
       "strict": false
     },
     {
-      "name": "fskill-f-mode",
-      "description": "显式进入 f-mode 后，按任务匹配原则与工作流技能，在原有授权范围内执行。Use when explicitly calling /f-mode or $f-mode to toggle session routing; 不用于未点名开启的普通请求，也不扩大操作权限。",
-      "version": "3.39.0",
-      "category": "development",
-      "source": "./skills/f-mode",
-      "homepage": "https://github.com/gofenix/fskill",
-      "skills": [
-        "./"
-      ],
-      "strict": false
-    },
-    {
       "name": "fskill-handoff",
-      "description": "把当前会话压成下一位 Agent 可直接接手的简洁交接文档，或从历史现场接入并核对真实状态。只在显式调用或 /f-mode 选中时使用：/handoff、$handoff 或 fskill 限定调用；不用于常规写作润色或自动实施历史计划。",
+      "description": "把当前会话压成下一位 Agent 可直接接手的简洁交接文档，或从历史现场接入并核对真实状态。只在显式调用时使用：/handoff、$handoff 或 fskill 限定调用；不用于常规写作润色或自动实施历史计划。",
       "version": "3.39.0",
       "category": "development",
       "source": "./skills/handoff",
@@ -53,7 +41,7 @@
     },
     {
       "name": "fskill-health",
-      "description": "审计 Agent 配置、指令漂移、hooks/MCP、验证入口与规则瘦身。Use when auditing CLAUDE.md/AGENTS.md, hooks, MCP, token tools, or pruning bloated rules/skills; 仅在显式调用或 /f-mode 选中时使用：/health、$health 或 fskill 限定调用。不用于业务代码调试或 PR 审查。",
+      "description": "审计 Agent 配置、指令漂移、hooks/MCP、验证入口与规则瘦身。Use when auditing CLAUDE.md/AGENTS.md, hooks, MCP, token tools, or pruning bloated rules/skills; 仅在显式调用时使用：/health、$health 或 fskill 限定调用。不用于业务代码调试或 PR 审查。",
       "version": "3.39.0",
       "category": "development",
       "source": "./skills/health",
@@ -77,7 +65,7 @@
     },
     {
       "name": "fskill-learn",
-      "description": "抓取 URL 或本地 PDF 并作核查摘要，或综合多一手来源调研陌生领域与代码历史。只在显式调用或 /f-mode 选中时使用：/learn、$learn 或 fskill 限定调用。不用于根因调试、方案定型或纯语言润色。",
+      "description": "抓取 URL 或本地 PDF 并作核查摘要，或综合多一手来源调研陌生领域与代码历史。只在显式调用时使用：/learn、$learn 或 fskill 限定调用。不用于根因调试、方案定型或纯语言润色。",
       "version": "3.39.0",
       "category": "development",
       "source": "./skills/learn",
@@ -101,7 +89,7 @@
     },
     {
       "name": "fskill-ui",
-      "description": "带着判断力构建与优化有方向感的界面、组件与排版，并按真机或浏览器截图验收。只在显式调用或 /f-mode 选中时使用：/ui、$ui 或 fskill 限定调用；不用于后端逻辑、数据流水线或渲染回归排错。",
+      "description": "带着判断力构建与优化有方向感的界面、组件与排版，并按真机或浏览器截图验收。只在显式调用时使用：/ui、$ui 或 fskill 限定调用；不用于后端逻辑、数据流水线或渲染回归排错。",
       "version": "3.39.0",
       "category": "development",
       "source": "./skills/ui",
@@ -113,7 +101,7 @@
     },
     {
       "name": "fskill-write",
-      "description": "去掉中英文自然语言、技术说明与本地化文案里的 AI 味并保留原意。Use when drafting, polishing, localizing, or de-AI editing prose; 仅在显式调用或 /f-mode 选中时使用：/write、$write 或 fskill 限定调用。不用于代码/PR/PRD 技术正确性审查。",
+      "description": "去掉中英文自然语言、技术说明与本地化文案里的 AI 味并保留原意。Use when drafting, polishing, localizing, or de-AI editing prose; 仅在显式调用时使用：/write、$write 或 fskill 限定调用。不用于代码/PR/PRD 技术正确性审查。",
       "version": "3.39.0",
       "category": "development",
       "source": "./skills/write",

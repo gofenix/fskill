@@ -14,21 +14,18 @@
 
 ## スキル一覧
 
-fskill は **9 つのスリムなワークフロー + 8 つの `pstack` 風エンジニアリング原則 + 決定論的スクリプト** で構成されます。各スキルは `/name` または `$name` で開始し、`think`・`hunt`・`check` はタスクに応じて自動選択されます（残り 6 つは明示呼び出しまたは `/f-mode` 時のみ）。[Waza](https://github.com/tw93/Waza)、[Matt Pocock skills](https://github.com/mattpocock/skills)、[pstack](https://github.com/cursor/plugins/tree/main/pstack) を基にしています。
+fskill は **8 つのスリムなワークフロー + 決定論的スクリプト** で構成され、`pstack` 風のエンジニアリング原則は各ワークフローへ直接組み込まれています。各スキルは `/name` または `$name` で開始し、`think`・`hunt`・`check` はタスクに応じて自動選択されます（残り 5 つは明示呼び出し専用）。[Waza](https://github.com/tw93/Waza)、[Matt Pocock skills](https://github.com/mattpocock/skills)、[pstack](https://github.com/cursor/plugins/tree/main/pstack) を基にしています。
 
 | スキル | グループ | 役割 |
 | :--- | :--- | :--- |
-| [`/f-mode`](skills/f-mode/SKILL.md) | 経路 | 明示的に入り、目的別にワークフローと組み込みエンジニアリング原則を参照・選択。 |
-| [`/think`](skills/think/SKILL.md) | 方向を決める | 計画、価値判断、範囲分類、`grill me` 深掘り。 |
-| [`/hunt`](skills/hunt/SKILL.md) | 問題を探す | 実行時証拠に基づく根本原因特定と単一仮説の指標改善。 |
-| [`/check`](skills/check/SKILL.md) | 確認する | diff/PR レビュー、リリース可否判断、プロジェクト監査、事故台帳検証。 |
+| [`/think`](skills/think/SKILL.md) | 方向を決める | 計画、価値判断、範囲分類、`grill me`、削減と型境界の設計。 |
+| [`/hunt`](skills/hunt/SKILL.md) | 問題を探す | 実行時証拠に基づく根本原因特定、Red-to-Green テスト、単一仮説の指標改善。 |
+| [`/check`](skills/check/SKILL.md) | 確認する | diff/PR レビュー、実動作検証、リリース可否判断、プロジェクト監査、事故台帳検証。 |
 | [`/ui`](skills/ui/SKILL.md) | 画面 | 反 AI slop の UI 設計と実画面スクリーンショット検証（明示呼び出し）。 |
 | [`/learn`](skills/learn/SKILL.md) [`/write`](skills/write/SKILL.md) | 読む・書く | URL/PDF 取得と一次資料調査、AI 臭除去・リリースノート（明示呼び出し）。 |
 | [`/handoff`](skills/handoff/SKILL.md) [`/health`](skills/health/SKILL.md) | 次も使える | セッション引き継ぎ、Agent 設定・hooks・MCP・省トークン監査とルール削減（明示呼び出し）。 |
 
-**8 つのエンジニアリング原則（[`skills/f-mode/references/principles.md`](skills/f-mode/references/principles.md)、スキル単位で読み込み）：** 追加前に削減 · 前提を疑う · 根本原因を証明 · 実際の動作で検証 · 振る舞いをテスト · 数値に根拠 · 構造に落とし込む · 境界と片道ドアを守る
-
-`/f-mode`（Codex: `$f-mode`、プラグイン: `/fskill:f-mode`）で開始し、通常の言葉で依頼できます。現在の会話で `/f-mode off` まで自動選択が続きます。`/f-mode status` で状態を確認。直接コマンドを優先し、f-mode は維持します。新しい会話では無効です。操作の権限は変わりません。一覧は [skills/RESOLVER.md](skills/RESOLVER.md) を参照してください。
+一覧と境界は [skills/RESOLVER.md](skills/RESOLVER.md) を参照してください。
 
 ## インストール
 
@@ -38,7 +35,7 @@ fskill は **9 つのスリムなワークフロー + 8 つの `pstack` 風エ�
 npx skills add gofenix/fskill -a claude-code codex cursor -g -y
 ```
 
-スキルは共通の `~/.agents/skills` ディレクトリに保存されます。Claude Code はシンボリックリンク経由で連携し、Codex、Cursor、Gemini CLI、Copilot、Amp、Kimi Code CLI など、このディレクトリを読み込む各エージェントは 9 ワークフローを読み込みます。専用ディレクトリを持つエージェントは `-a` の後にID（例：`antigravity-cli`、`qwen-code`）を指定してください。更新は `npx skills update -g -y` で行います。AIエージェントに直接インストールを依頼することも可能です：
+スキルは共通の `~/.agents/skills` ディレクトリに保存されます。Claude Code はシンボリックリンク経由で連携し、Codex、Cursor、Gemini CLI、Copilot、Amp、Kimi Code CLI など、このディレクトリを読み込む各エージェントは 8 ワークフローを読み込みます。専用ディレクトリを持つエージェントは `-a` の後にID（例：`antigravity-cli`、`qwen-code`）を指定してください。更新は `npx skills update -g -y` で行います。AIエージェントに直接インストールを依頼することも可能です：
 > https://github.com/gofenix/fskill/blob/main/llms.txt を読んで fskill をインストールして
 
 **ホストのプラグイン機能を利用する場合**（スキル名に名前空間が付きます：`/fskill:check`）：
@@ -139,9 +136,9 @@ Codex は残りの枠を、上の Claude Code ステータスラインは使用�
 
 ## 開発の背景
 
-fskill は gofenix 自身のスキル集です。[tw93/Waza](https://github.com/tw93/Waza) の決定論的スクリプトと [pstack](https://github.com/cursor/plugins/tree/main/pstack) の原則重視設計を合わせ、**9 つの軽量ワークフロー**（`f-mode`・`think`・`hunt`・`check`・`ui`・`learn`・`write`・`handoff`・`health`）と [`skills/f-mode/references/principles.md`](skills/f-mode/references/principles.md) にまとめた 8 つの原則に整理しています。
+fskill は gofenix 自身のスキル集です。[tw93/Waza](https://github.com/tw93/Waza) の決定論的スクリプトと [pstack](https://github.com/cursor/plugins/tree/main/pstack) の原則重視設計を合わせ、**8 つの軽量ワークフロー**（`think`・`hunt`・`check`・`ui`・`learn`・`write`・`handoff`・`health`）に必要な原則をそのまま組み込んでいます。
 
-各スキルは `/name` または `$name` で呼び出せます。`think`・`hunt`・`check` はタスクが合えば自動でも始まり、残り 6 つは明示的な呼び出しまたは `/f-mode` で動きます。
+各スキルは `/name` または `$name` で呼び出せます。`think`・`hunt`・`check` はタスクが合えば自動でも始まり、残り 5 つは明示的な呼び出し専用です。
 
 ## アンインストール
 
