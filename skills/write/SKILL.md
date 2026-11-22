@@ -1,6 +1,6 @@
 ---
 name: write
-description: "去掉中英文自然语言、技术说明与本地化文案里的 AI 味并保留原意。Use when drafting, polishing, localizing, or de-AI editing prose; 仅在显式调用或 /f-mode 选中时使用：/write、$write 或 fskill 限定调用。不用于代码/PR/PRD 技术正确性审查。"
+description: "去掉中英文自然语言、技术说明与本地化文案里的 AI 味并保留原意。Use when drafting, polishing, localizing, or de-AI editing prose; 仅在显式调用时使用：/write、$write 或 fskill 限定调用。不用于代码/PR/PRD 技术正确性审查。"
 when_to_use: "/write, $write, /fskill:write, /fskill write, 去 AI 味, 改稿润色, 发布说明文案, 产品本地化文案"
 disable-model-invocation: true
 dispatch_intent: "中英文写作润色、发布说明与本地化文案、消除歧义与 AI 味"
@@ -19,7 +19,7 @@ dispatch_intent: "中英文写作润色、发布说明与本地化文案、消�
 
 ## 调用边界
 
-仅在显式调用 `/write`、`$write`、fskill 限定入口或已开启的 `/f-mode` 选中时执行；同一任务里的追问继续沿用，**不自动切换技能**（`f-mode` 开启时除外）。不用于技术方案/spec 正确性审查（走 `/check`）或跨来源深度研究（走 `/learn`）。旧记忆仅提示声音偏好，不读原始对话且不授予发布权限，当前文本、产物与目标读者优先于旧记忆。
+仅在显式调用 `/write`、`$write` 或 fskill 限定入口时执行；同一任务里的追问继续沿用，**不自动切换技能**。不用于技术方案/spec 正确性审查（走 `/check`）或跨来源深度研究（走 `/learn`）。旧记忆仅提示声音偏好，不读原始对话且不授予发布权限，当前文本、产物与目标读者优先于旧记忆。
 
 ## 核心立场与编辑前判断
 

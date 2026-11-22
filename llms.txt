@@ -1,6 +1,6 @@
 # fskill
 
-> Lean engineering workflows and concise principles for AI coding agents: 9 workflow skills (`/f-mode`, `/think`, `/hunt`, `/check`, `/ui`, `/learn`, `/write`, `/handoff`, `/health`) paired with deterministic scripts and built-in by-skill principles.
+> Lean engineering workflows for AI coding agents: 8 self-contained workflow skills (`/think`, `/hunt`, `/check`, `/ui`, `/learn`, `/write`, `/handoff`, `/health`) with embedded `pstack`-style principles and deterministic scripts.
 
 Source code: https://github.com/gofenix/fskill
 npm package: https://www.npmjs.com/package/@gofenix/fskill
@@ -9,21 +9,16 @@ Author: gofenix, https://github.com/gofenix
 
 fskill combines and adapts material from Waza (https://github.com/tw93/Waza), Matt Pocock skills (https://github.com/mattpocock/skills), and pstack (https://github.com/cursor/plugins/tree/main/pstack). The root LICENSE preserves upstream notices and credits.
 
-## Workflow skills (9)
+## Workflow skills (8)
 
-- `f-mode`: explicit session router (`/f-mode` on/off/status) selecting workflows and applying engineering principles without expanding permissions.
-- `think`: pre-implementation planning, value judgments, scope triage, and `grill me` pressure testing.
-- `hunt`: root-cause debugging with runtime proof, plus single-hypothesis metric optimization.
-- `check`: evidence-backed diff/PR/release review, release readiness judgment, project audit signals, and incident replay.
-- `ui`: distinctive, non-slop frontend UI design, motion, and real-render verification (explicit call or active `f-mode`).
-- `learn`: URL/PDF fetching (`fetch.sh`, Feishu, Weixin) and primary-source research synthesis (explicit call or active `f-mode`).
-- `write`: Chinese/English prose de-AI polishing, release notes, and localization (explicit call or active `f-mode`).
-- `handoff`: compact session handoff and live-verified context resume (explicit call or active `f-mode`).
-- `health`: deterministic agent config, hook/MCP, token-tool, maintainability, and rule-pruning audits (explicit call or active `f-mode`).
-
-## Engineering principles (loaded by skill)
-
-- `skills/f-mode/references/principles.md`: 8 `pstack`-style invariants covering subtraction before adding, premise falsification, root-cause proof, live verification, behavioral tests, explained numbers, structural encoding, and one-way-door boundaries (loaded on demand with skills, not global rules).
+- `think`: pre-implementation planning, value judgments, scope triage, `grill me` pressure testing, and subtraction/type-structure invariants.
+- `hunt`: root-cause debugging with runtime proof, red-to-green behavioral checks, and single-hypothesis metric optimization with baseline/workload reporting.
+- `check`: evidence-backed diff/PR/release review, release readiness judgment, project audit signals, incident replay, and live verification.
+- `ui`: distinctive, non-slop frontend UI design, motion, and real-render verification (explicit call only).
+- `learn`: URL/PDF fetching (`fetch.sh`, Feishu, Weixin) and primary-source research synthesis (explicit call only).
+- `write`: Chinese/English prose de-AI polishing, release notes, and localization (explicit call only).
+- `handoff`: compact session handoff and live-verified context resume (explicit call only).
+- `health`: deterministic agent config, hook/MCP, token-tool, maintainability, and rule-pruning audits (explicit call only).
 
 ## Install
 

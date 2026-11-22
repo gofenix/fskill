@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: "把当前会话压成下一位 Agent 可直接接手的简洁交接文档，或从历史现场接入并核对真实状态。只在显式调用或 /f-mode 选中时使用：/handoff、$handoff 或 fskill 限定调用；不用于常规写作润色或自动实施历史计划。"
+description: "把当前会话压成下一位 Agent 可直接接手的简洁交接文档，或从历史现场接入并核对真实状态。只在显式调用时使用：/handoff、$handoff 或 fskill 限定调用；不用于常规写作润色或自动实施历史计划。"
 when_to_use: "/handoff, $handoff, /fskill:handoff, /fskill handoff, 写交接文档, 接入上次会话"
 disable-model-invocation: true
 dispatch_intent: "压缩当前会话供下一位 Agent 接手，或接入历史现场并核对最新状态"
@@ -19,7 +19,7 @@ dispatch_intent: "压缩当前会话供下一位 Agent 接手，或接入历史�
 
 ## 调用边界
 
-仅在显式调用 `/handoff`、`$handoff`、fskill 限定入口或已开启的 `/f-mode` 选中时执行；同一任务追问沿用。不用于常规文案编辑或默认实施历史未授权计划。
+仅在显式调用 `/handoff`、`$handoff` 或 fskill 限定入口时执行；同一任务追问沿用。不用于常规文案编辑或默认实施历史未授权计划。
 
 ## 交出与恢复
 

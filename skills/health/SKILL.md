@@ -1,6 +1,6 @@
 ---
 name: health
-description: "审计 Agent 配置、指令漂移、hooks/MCP、验证入口与规则瘦身。Use when auditing CLAUDE.md/AGENTS.md, hooks, MCP, token tools, or pruning bloated rules/skills; 仅在显式调用或 /f-mode 选中时使用：/health、$health 或 fskill 限定调用。不用于业务代码调试或 PR 审查。"
+description: "审计 Agent 配置、指令漂移、hooks/MCP、验证入口与规则瘦身。Use when auditing CLAUDE.md/AGENTS.md, hooks, MCP, token tools, or pruning bloated rules/skills; 仅在显式调用时使用：/health、$health 或 fskill 限定调用。不用于业务代码调试或 PR 审查。"
 when_to_use: "/health, $health, /fskill:health, /fskill health, 检查 agent 配置, 规则瘦身, AI 可维护性体检"
 disable-model-invocation: true
 dispatch_intent: "用确定性脚本审计 Agent 配置与可维护性、排查省 token 工具与做规则瘦身"
@@ -19,7 +19,7 @@ dispatch_intent: "用确定性脚本审计 Agent 配置与可维护性、排查�
 
 ## 调用边界
 
-仅在显式调用 `/health`、`$health`、fskill 限定入口或已开启的 `/f-mode` 选中时执行；**不自动切换技能**（`f-mode` 开启时除外）。不用于产品 bug 排错（走 `/hunt`）或代码审查（走 `/check`）。**summary 和 deep 都只生成报告**（仅规则瘦身在台账确认后的修复阶段写文件）。旧记忆仅作线索，不直接翻读原始会话（历史日志仅由 `collect-data.sh` 做有界脱敏扫描）且不授予修改权限，当前配置文件、hooks、MCP 与采集脚本输出优先于旧记忆。发现需要真人亲手操作的配置或迁移时，直接交出精简、脱敏、可复查的手动清单与验证命令，不替人操作。
+仅在显式调用 `/health`、`$health` 或 fskill 限定入口时执行；**不自动切换技能**。不用于产品 bug 排错（走 `/hunt`）或代码审查（走 `/check`）。**summary 和 deep 都只生成报告**（仅规则瘦身在台账确认后的修复阶段写文件）。旧记忆仅作线索，不直接翻读原始会话（历史日志仅由 `collect-data.sh` 做有界脱敏扫描）且不授予修改权限，当前配置文件、hooks、MCP 与采集脚本输出优先于旧记忆。发现需要真人亲手操作的配置或迁移时，直接交出精简、脱敏、可复查的手动清单与验证命令，不替人操作。
 
 ## 审计执行
 
