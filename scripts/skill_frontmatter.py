@@ -47,23 +47,23 @@ def should_include_codex_mirror_file(path: Path) -> bool:
 
 
 def iter_codex_source_files(root: Path):
-    """Yield (source_name, source_rel, source_path) for every skills/ and
-    rules/ file that ships in the Codex plugin mirror.
+    """Yield (source_name, source_rel, source_path) for every skills/ file
+    that ships in the Codex plugin mirror.
 
     Single owner of the source-side mirror walk: codegen builds the plugin
     tree from it and the verifier compares against it, so inclusion-rule
     changes land in one place.
     """
-    for source_name in ("skills", "rules"):
-        source_root = root / source_name
-        if not source_root.is_dir():
+    source_name = "skills"
+    source_root = root / source_name
+    if not source_root.is_dir():
+        return
+    for path in sorted(source_root.rglob("*")):
+        if not path.is_file():
             continue
-        for path in sorted(source_root.rglob("*")):
-            if not path.is_file():
-                continue
-            rel = path.relative_to(source_root)
-            if should_include_codex_mirror_file(rel):
-                yield source_name, rel, path
+        rel = path.relative_to(source_root)
+        if should_include_codex_mirror_file(rel):
+            yield source_name, rel, path
 
 
 def iter_codex_plugin_files(plugin_root: Path):

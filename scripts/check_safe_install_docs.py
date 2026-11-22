@@ -26,7 +26,7 @@ def load_pipe_hook(path: Path) -> ModuleType:
 
 def markdown_files(root: Path) -> Iterator[Path]:
     candidates = [root / "README.md", *sorted(root.glob("README_*.md")), root / "AGENTS.md"]
-    for directory in (root / "skills", root / "rules"):
+    for directory in (root / "skills",):
         if directory.is_dir():
             candidates.extend(sorted(directory.rglob("*.md")))
 

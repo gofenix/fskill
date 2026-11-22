@@ -22,8 +22,6 @@
     "LICENSE",
     "llms.txt",
     "README.md",
-    "rules",
-    "scripts/setup-rule.sh",
     "scripts/setup-statusline.sh",
     "scripts/statusline.sh",
     "skills",

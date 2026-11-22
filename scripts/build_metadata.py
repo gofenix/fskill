@@ -16,7 +16,6 @@ Generated files:
   - package.json                       npm/Pi package metadata pinned to VERSION
   - skills/*/agents/openai.yaml        Codex invocation policy derived from each
                                         skill's disable-model-invocation field
-  - scripts/setup-rule.sh              default FSKILL_REF pinned to VERSION
   - scripts/setup-statusline.sh        default FSKILL_REF pinned to VERSION
 
 Modes:
@@ -251,8 +250,6 @@ def build_package_json(version: str) -> str:
             "LICENSE",
             "llms.txt",
             "README.md",
-            "rules",
-            "scripts/setup-rule.sh",
             "scripts/setup-statusline.sh",
             "scripts/statusline.sh",
             "skills",
@@ -306,7 +303,7 @@ def render_dispatcher(template: str, skills: list[dict]) -> str:
 # users get a stable install without README churn on every version bump.
 README_INSTALL_URL_RE = re.compile(
     r"https://raw\.githubusercontent\.com/gofenix/fskill/"
-    r"(?:main|v\d+\.\d+\.\d+)/scripts/(setup-(?:rule|statusline)\.sh)"
+    r"(?:main|v\d+\.\d+\.\d+)/scripts/(setup-statusline\.sh)"
 )
 README_SWAP_TAG_RE = re.compile(
     r"Curl URLs are pinned to the current release tag for reproducibility; "
@@ -391,12 +388,11 @@ def collect_codex_plugin_tree(
     agy_plugin_rendered: str,
 ) -> dict[str, bytes]:
     """Manifests only. Codex installs the repository root, so skills/ is the
-    skill tree. Do not copy skills or rules under plugins/fskill."""
-    for source_name in ("skills", "rules"):
-        if not (root / source_name).exists():
-            raise SystemExit(
-                f"ERROR: missing required source tree {root / source_name}"
-            )
+    skill tree. Do not copy skills under plugins/fskill."""
+    if not (root / "skills").exists():
+        raise SystemExit(
+            f"ERROR: missing required source tree {root / 'skills'}"
+        )
     return {
         ".codex-plugin/plugin.json": codex_plugin_rendered.encode(),
         "plugin.json": agy_plugin_rendered.encode(),
@@ -440,11 +436,6 @@ def main() -> int:
     readme_actual = readme.read_text() if readme.exists() else ""
     readme_rendered = render_readme(readme_actual)
     pinned_scripts = [
-        (
-            root / "scripts" / "setup-rule.sh",
-            "default FSKILL_REF",
-            lambda actual: render_script_ref(actual, version),
-        ),
         (
             root / "scripts" / "setup-statusline.sh",
             "default FSKILL_REF",
@@ -490,7 +481,7 @@ def main() -> int:
             actual = path.read_bytes() if path.exists() else b""
             if actual != expected:
                 print(
-                    f"DRIFT: {rel} is out of sync with repository skills/rules "
+                    f"DRIFT: {rel} is out of sync with repository skills "
                     f"and Codex plugin metadata.\n"
                     f"Run scripts/build_metadata.py (no flags) to regenerate.",
                     file=sys.stderr,

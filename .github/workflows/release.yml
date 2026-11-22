@@ -46,7 +46,6 @@ jobs:
         run: |
           gh release upload "${{ github.event.release.tag_name }}" \
             dist/fskill.zip \
-            scripts/setup-rule.sh \
             scripts/setup-statusline.sh \
             --clobber
         env:

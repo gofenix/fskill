@@ -210,9 +210,6 @@ def check_outcome_contract(skill_files: list[Path]):
 def check_context_classifier_literals(root: Path, skill_files: list[Path]):
     """Keep direct adversarial examples out of model-context Markdown."""
     paths: set[Path] = set()
-    rules_dir = root / "rules"
-    if rules_dir.is_dir():
-        paths.update(rules_dir.rglob("*.md"))
     for skill_file in skill_files:
         paths.update(skill_file.parent.rglob("*.md"))
     for name in ("dispatcher-template.md", "dispatcher.md"):
@@ -232,7 +229,7 @@ def check_context_classifier_literals(root: Path, skill_files: list[Path]):
             "PROVIDER-SENSITIVE INSTRUCTION LITERAL IN MODEL CONTEXT:\n  "
             + "\n  ".join(offenders)
             + "\n  Describe adversarial behavior by semantic category; do not quote "
-            "the executable instruction in always-loaded rules or skill prose."
+            "the executable instruction in skill prose."
         )
     print(f"ok: context classifier literals ({len(paths)} Markdown files)")
 
@@ -253,19 +250,8 @@ def check_durable_context(root: Path, skill_files: list[Path]):
     """Durable context boundaries must stay portable and evidence-bound.
 
     Each skill in DURABLE_CONTEXT_SKILLS states its current-state, no-raw-transcripts,
-    and no-permission boundaries inline (or links references/durable-context.md when
-    an optional rules/durable-context.md file is present).
+    and no-permission boundaries inline inside SKILL.md.
     """
-    rules_path = root / "rules" / "durable-context.md"
-    if rules_path.exists():
-        rules_text = rules_path.read_text().lower()
-        if not any(marker in rules_text for marker in ("raw transcripts", "不读取原始对话记录")):
-            fail(
-                f"SHARED RULE MAY OVERREAD: {rules_path}\n"
-                f"  rules/durable-context.md must forbid reading raw transcripts by default."
-            )
-        print("ok: rules/durable-context.md forbids raw transcripts")
-
     for path in skill_files:
         skill = path.parent.name
         if skill not in DURABLE_CONTEXT_SKILLS:
@@ -273,12 +259,10 @@ def check_durable_context(root: Path, skill_files: list[Path]):
         text = path.read_text()
         text_lower = text.lower()
         if "references/durable-context.md" in text:
-            copy_path = path.parent / "references" / "durable-context.md"
-            if not rules_path.exists() or not copy_path.exists() or copy_path.read_bytes() != rules_path.read_bytes():
-                fail(
-                    f"DURABLE CONTEXT COPY DRIFT: {copy_path.relative_to(root)}\n"
-                    f"  Linked references/durable-context.md requires matching rules/durable-context.md."
-                )
+            fail(
+                f"DURABLE CONTEXT LEGACY REFERENCE: {path.relative_to(root)}\n"
+                f"  Inline the memory boundary inside SKILL.md instead of linking references/durable-context.md."
+            )
 
         english_bound = "current" in text_lower and "override" in text_lower
         chinese_bound = "当前" in text and "优先" in text
@@ -360,7 +344,6 @@ def check_portable_skill_surface(root: Path, markdown_paths: list[Path]):
     one-machine paths and platform-forcing commands are hard portability failures.
     """
     scan_paths = list(markdown_paths)
-    scan_paths.extend(sorted((root / "rules").glob("*.md")))
     agents = root / "AGENTS.md"
     if agents.exists():
         scan_paths.append(agents)
@@ -386,7 +369,7 @@ def check_portable_skill_surface(root: Path, markdown_paths: list[Path]):
         if PRIVATE_CONTEXT_RE.search(text):
             fail(
                 f"PRIVATE PROJECT OR SESSION CONTEXT IN PORTABLE SURFACE: {rel}\n"
-                f"  Public skills and rules must not copy private project names, session paths, "
+                f"  Public skills must not copy private project names, session paths, "
                 f"memory paths, rollout metadata, support vendors, or thread identifiers."
             )
         if PROJECT_RITUAL_RE.search(text):
@@ -514,90 +497,11 @@ def check_portable_invocations(root: Path, skill_files: list[Path]):
     print(f"ok: skill invocations portable ({len(skill_files)} skills)")
 
 
-def check_anti_patterns_contract(root: Path):
-    """Keep shared anti-pattern rules generic and mechanically sane."""
-    path = root / "rules" / "anti-patterns.md"
-    if not path.exists():
-        fail(f"MISSING ANTI-PATTERNS: expected {path}")
-
-    text = path.read_text()
-    if re.search(r"\bfskill\b", text):
-        fail(
-            "ANTI-PATTERN PROJECT NAME LEAK: rules/anti-patterns.md\n"
-            "  Anti-pattern rules are shared behavior. Keep row wording generic, "
-            "without repo or product names."
-        )
-
-    stale_terms = (
-        "Private rule leak",
-        "Project fact promoted to global skill",
-        "public fskill rules",
-        "reusable fskill skill",
-        "Keep fskill generic",
-    )
-    for term in stale_terms:
-        if term in text:
-            fail(
-                f"ANTI-PATTERN STALE SPECIALIZATION: {term!r}\n"
-                "  Merge private-context and project-fact cases into one generic public-surface rule."
-            )
-
-    rows: list[tuple[int, str]] = []
-    for line in text.splitlines():
-        if not line.startswith("| ") or line.startswith("|---"):
-            continue
-        cells = [cell.strip() for cell in line.strip("|").split("|")]
-        if not cells or not cells[0].isdigit():
-            continue
-        rows.append((int(cells[0]), cells[1] if len(cells) > 1 else ""))
-
-    expected_numbers = list(range(1, len(rows) + 1))
-    actual_numbers = [number for number, _pattern in rows]
-    if actual_numbers != expected_numbers:
-        fail(
-            "ANTI-PATTERN NUMBERING DRIFT: rules/anti-patterns.md\n"
-            f"  Expected contiguous numbering {expected_numbers}; got {actual_numbers}."
-        )
-
-    pattern_names: dict[str, int] = {}
-    for number, pattern in rows:
-        key = pattern.lower()
-        if key in pattern_names:
-            fail(
-                "ANTI-PATTERN DUPLICATE NAME: rules/anti-patterns.md\n"
-                f"  Rows {pattern_names[key]} and {number} both use {pattern!r}."
-            )
-        pattern_names[key] = number
-
-    print("ok: anti-patterns contract")
-
-
-def check_english_coaching_guard(root: Path):
-    """rules/english.md must keep two failure-mode guards intact:
-    (1) silence on Chinese-only messages, (2) silence when English is fine.
-    These guards were added after real misfires; do not let them rot."""
-    english_rule = root / "rules" / "english.md"
-    if not english_rule.exists():
-        fail(f"MISSING {english_rule}")
-    text = english_rule.read_text()
-    guards = (
-        ("Chinese-only messages", "纯中文消息不附加纠正"),
-        ("already-natural English, stay silent", "已经自然的英文不附加纠正"),
-    )
-    missing = [" / ".join(markers) for markers in guards if not any(marker in text for marker in markers)]
-    if missing:
-        fail(
-            "ENGLISH COACHING GUARD: rules/english.md must suppress no-op output. "
-            f"Missing markers: {', '.join(missing)}"
-        )
-    print("ok: English Coaching guard")
-
-
 def check_attribution_leak(root: Path):
     """Scan tracked .sh and .json files for AI-attribution strings. This file
     legitimately owns the pattern list, so exclude itself from the scan.
-    Markdown is excluded because rules/anti-patterns.md and similar docs may
-    describe these strings as patterns to avoid."""
+    Markdown is excluded because skills/*/SKILL.md docs may describe
+    attribution strings as patterns to avoid."""
     self_path = Path(__file__).resolve()
     for suffix in (".sh", ".json"):
         for path in root.rglob(f"*{suffix}"):

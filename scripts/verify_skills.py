@@ -25,14 +25,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from skill_frontmatter import fail  # noqa: E402
 from skill_checks import (  # noqa: E402
     check_root_license,
-    check_anti_patterns_contract,
     check_attribution_leak,
     check_description_conformance,
     check_context_classifier_literals,
     check_durable_context,
     check_llms_catalog,
     check_personal_paths,
-    check_english_coaching_guard,
     check_marketplace,
     check_markdown_links,
     check_no_root_skill,
@@ -44,12 +42,9 @@ from skill_checks import (  # noqa: E402
     check_release_workflow_npm_surface,
     check_references,
     check_resolver,
-    check_rules_files_present,
     check_skill_files,
     check_table_pipes,
     check_trigger_overlap,
-    check_fskill_routing_skills,
-    check_fskill_routing_triggers,
     collect_all_md,
 )
 
@@ -109,14 +104,9 @@ def main() -> int:
     check_table_pipes(root, all_md)
     check_no_root_skill(root)
     check_trigger_overlap(skill_keywords)
-    check_rules_files_present(root)
     check_no_automatic_update_checks(root, skill_names)
-    check_anti_patterns_contract(root)
-    check_fskill_routing_skills(root, skill_names)
-    check_fskill_routing_triggers(root)
     check_readme_install_command(root)
     check_release_workflow_npm_surface(root)
-    check_english_coaching_guard(root)
     check_attribution_leak(root)
     return 0
 

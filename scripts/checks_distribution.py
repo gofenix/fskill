@@ -262,23 +262,6 @@ def check_codex_marketplace(root: Path):
     print("ok: Codex marketplace exposes fskill plugin")
 
 
-def check_rules_files_present(root: Path):
-    """Required shared rule files outside skills/ that the per-skill ref check
-    doesn't cover."""
-    required = [
-        "english.md",
-        "chinese.md",
-        "anti-patterns.md",
-        "clarity.md",
-        "fskill-routing.md",
-    ]
-    for name in required:
-        path = root / "rules" / name
-        if not path.exists():
-            fail(f"MISSING RULE FILE: {path}")
-    print(f"ok: rules/ files present ({', '.join(required)})")
-
-
 AUTOMATIC_UPDATE_CHECK_FRAGMENT = "scripts/check-update.sh"
 
 
@@ -351,7 +334,6 @@ def check_readme_install_command(root: Path):
             f"  The Pi package install path depends on this exact string."
         )
     expected_installers = {
-        "setup-rule": "https://github.com/gofenix/fskill/releases/latest/download/setup-rule.sh",
         "setup-statusline": "https://github.com/gofenix/fskill/releases/latest/download/setup-statusline.sh",
     }
     for label, url in expected_installers.items():
@@ -382,7 +364,6 @@ def check_release_workflow_npm_surface(root: Path):
         "github.event.release.tag_name": "checks the GitHub release tag",
         "package.json').pi.skills[0]": "checks Pi package metadata",
         "dist-tags.latest": "confirms the npm latest dist-tag",
-        "scripts/setup-rule.sh": "uploads the rule installer as a latest release asset",
         "scripts/setup-statusline.sh": "uploads the statusline installer as a latest release asset",
     }
     missing = [label for label, reason in required.items() if label not in text]
