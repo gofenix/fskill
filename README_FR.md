@@ -18,7 +18,7 @@ fskill associe **9 workflows épurés**, **8 principes d'ingénierie inspirés d
 
 | Compétence | Groupe | Ce qu'elle fait |
 | :--- | :--- | :--- |
-| [`/f-mode`](skills/f-mode/SKILL.md) | Route | Entrer explicitement pour choisir le workflow et consulter les principes d'ingénierie adaptés à la tâche. |
+| [`/f-mode`](skills/f-mode/SKILL.md) | Route | Entrer explicitement pour choisir le workflow et consulter les principes d'ingénierie intégrés. |
 | [`/think`](skills/think/SKILL.md) | Décider | Cadrage avant action, jugement de valeur (`Drop/Keep/Pivot`), tri de périmètre et `grill me`. |
 | [`/hunt`](skills/hunt/SKILL.md) | Trouver le problème | Diagnostic de cause racine par preuve d'exécution et optimisation à une hypothèse par mesure. |
 | [`/check`](skills/check/SKILL.md) | Vérifier | Revue de diff/PR fondée sur les preuves, verdict de release, audit de projet et rejeu d'incidents. |
@@ -26,7 +26,7 @@ fskill associe **9 workflows épurés**, **8 principes d'ingénierie inspirés d
 | [`/learn`](skills/learn/SKILL.md) [`/write`](skills/write/SKILL.md) | Lire et écrire | Extraction URL/PDF et synthèse multi-sources ; réécriture sans style IA et notes de version (appel explicite). |
 | [`/handoff`](skills/handoff/SKILL.md) [`/health`](skills/health/SKILL.md) | Réutiliser | Passation compacte et audit déterministe de config agent, hooks/MCP et élagage de règles (appel explicite). |
 
-**8 principes d'ingénierie ([`rules/principles.md`](rules/principles.md), embarqués dans [`f-mode`](skills/f-mode/references/principles.md)) :** Soustraire avant d'ajouter · Attaquer le postulat · Prouver la cause racine · Prouver en condition réelle · Tester le comportement · Expliquer les chiffres · Encoder dans la structure · Respecter les frontières
+**8 principes d'ingénierie ([`skills/f-mode/references/principles.md`](skills/f-mode/references/principles.md), chargés par compétence) :** Soustraire avant d'ajouter · Attaquer le postulat · Prouver la cause racine · Prouver en condition réelle · Tester le comportement · Expliquer les chiffres · Encoder dans la structure · Respecter les frontières
 
 Entrez `/f-mode` (Codex : `$f-mode`, plugin : `/fskill:f-mode`), puis décrivez vos tâches normalement. Le routage reste actif dans cette session jusqu'à `/f-mode off`. `/f-mode status` affiche l'état. Les commandes directes sont prioritaires sans fermer f-mode. Une nouvelle session démarre sans f-mode. Les autorisations d'action ne changent pas. Table complète : [skills/RESOLVER.md](skills/RESOLVER.md).
 
@@ -125,10 +125,6 @@ Les règles optionnelles s'appliquent au-delà des appels de compétences une fo
   # Indice de routage : think/hunt/check se lancent seuls sur une tâche qui les concerne, les autres sur appel explicite
   bash "$FSKILL_RULE_SCRIPT" fskill-routing claude-code
 
-  # Principes d'ingénierie : 8 invariants concis sans multiplier les dossiers de compétences
-  # Principles est disponible sur main, mais pas encore dans la version publiée
-  FSKILL_REF=main bash "$FSKILL_RULE_SCRIPT" principles claude-code
-
   # Réponses claires au quotidien : termes cohérents, conditions explicites, incertitude préservée
   # Clarity est disponible sur main, mais pas encore dans la version publiée
   FSKILL_REF=main bash "$FSKILL_RULE_SCRIPT" clarity claude-code
@@ -143,7 +139,7 @@ Les règles optionnelles s'appliquent au-delà des appels de compétences une fo
 
 ## Pourquoi fskill
 
-fskill associe les scripts déterministes de [tw93/Waza](https://github.com/tw93/Waza) à l'approche par principes de [pstack](https://github.com/cursor/plugins/tree/main/pstack) : **9 workflows légers** (`f-mode`, `think`, `hunt`, `check`, `ui`, `learn`, `write`, `handoff`, `health`) et 8 principes courts regroupés dans [`rules/principles.md`](rules/principles.md), sans procédures redondantes que les modèles actuels savent déjà faire.
+fskill associe les scripts déterministes de [tw93/Waza](https://github.com/tw93/Waza) à l'approche par principes de [pstack](https://github.com/cursor/plugins/tree/main/pstack) : **9 workflows légers** (`f-mode`, `think`, `hunt`, `check`, `ui`, `learn`, `write`, `handoff`, `health`) et 8 principes courts regroupés dans [`skills/f-mode/references/principles.md`](skills/f-mode/references/principles.md), sans procédures redondantes que les modèles actuels savent déjà faire.
 
 Chaque compétence s'appelle par `/name` ou `$name` ; `think`, `hunt` et `check` se lancent aussi d'eux-mêmes quand la tâche correspond, les six autres seulement sur appel explicite.
 
@@ -155,7 +151,6 @@ rm -f ~/.claude/statusline.sh
 rm -f ~/.claude/rules/english.md
 rm -f ~/.claude/rules/anti-patterns.md
 rm -f ~/.claude/rules/fskill-routing.md
-rm -f ~/.claude/rules/principles.md
 rm -f ~/.claude/rules/clarity.md
 ```
 

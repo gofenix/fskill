@@ -18,7 +18,7 @@ fskill 采用 **9 个精简工作流 + 8 条 `pstack` 风格工程原则 + 确�
 
 | 技能 | 分组 | 它做什么 |
 | :--- | :--- | :--- |
-| [`/f-mode`](skills/f-mode/SKILL.md) | 路由 | 显式开启，按目标在会话内选用工作流并参考工程原则。 |
+| [`/f-mode`](skills/f-mode/SKILL.md) | 路由 | 显式开启，按目标在会话内选用工作流并参考内置工程原则。 |
 | [`/think`](skills/think/SKILL.md) | 想清楚 | 动手前方案规划、价值判断（放弃/保留/转向）、范围分类与 `grill me` 压测。 |
 | [`/hunt`](skills/hunt/SKILL.md) | 找问题 | 用运行时证据查实根因；指标已定时单假设对照验证。 |
 | [`/check`](skills/check/SKILL.md) | 做检查 | 审 diff/PR、发版价值判断、发布产物门禁、项目审计与事故重放。 |
@@ -26,7 +26,7 @@ fskill 采用 **9 个精简工作流 + 8 条 `pstack` 风格工程原则 + 确�
 | [`/learn`](skills/learn/SKILL.md) [`/write`](skills/write/SKILL.md) | 读和写 | 抓取 URL/PDF 与一手调研；去掉中英文与发布说明 AI 味（显式调用）。 |
 | [`/handoff`](skills/handoff/SKILL.md) [`/health`](skills/health/SKILL.md) | 下次还能用 | 会话交接与现状核对；Agent 配置/hooks/MCP/省 token 工具体检与规则瘦身（显式调用）。 |
 
-**8 条工程原则（[`rules/principles.md`](rules/principles.md)，同步内嵌于 [`f-mode`](skills/f-mode/references/principles.md)）：** 先减后增 · 质疑前提 · 先证根因 · 真实验收 · 行为测试 · 解释数字 · 结构防复发 · 边界与单向门
+**8 条工程原则（[`skills/f-mode/references/principles.md`](skills/f-mode/references/principles.md)，按技能加载）：** 先减后增 · 质疑前提 · 先证根因 · 真实验收 · 行为测试 · 解释数字 · 结构防复发 · 边界与单向门
 
 输入 `/f-mode`（Codex 用 `$f-mode`，插件用 `/fskill:f-mode`）进入，再直接描述任务；当前会话内持续自动选技能。`/f-mode off` 退出，`/f-mode status` 查看状态。直接 `/hunt` 等命令优先，不关闭 f-mode。新会话默认关闭；选路不扩大操作授权。完整路由见 [skills/RESOLVER.md](skills/RESOLVER.md)。
 
@@ -125,10 +125,6 @@ Codex 显示剩余额度，上方 Claude Code 状态栏显示已用百分比（�
   # 技能路由提示：think/hunt/check 可按任务自动进入，其余显式调用；进入 /f-mode 后按目标选技能
   bash "$FSKILL_RULE_SCRIPT" fskill-routing claude-code
 
-  # 工程原则：8 条 pstack 风格工程不变量（不单独建技能目录）
-  # Principles 规则目前在 main 分支可用，尚未进入正式发版
-  FSKILL_REF=main bash "$FSKILL_RULE_SCRIPT" principles claude-code
-
   # 日常清晰表达：术语统一、条件明确、保留不确定性
   # Clarity 规则目前在 main 分支可用，尚未进入正式发版
   FSKILL_REF=main bash "$FSKILL_RULE_SCRIPT" clarity claude-code
@@ -143,7 +139,7 @@ Codex 显示剩余额度，上方 Claude Code 状态栏显示已用百分比（�
 
 ## 为什么做 fskill
 
-fskill 是 gofenix 自己的技能集。结合 [tw93/Waza](https://github.com/tw93/Waza) 的脚本与 [pstack](https://github.com/cursor/plugins/tree/main/pstack) 的原则化思路，砍掉已被现代前沿模型内化的重型 SOP，保留 **9 个精简工作流**（`f-mode`、`think`、`hunt`、`check`、`ui`、`learn`、`write`、`handoff`、`health`）、沉淀在 [`rules/principles.md`](rules/principles.md) 的 **8 条短工程原则**以及确定性检查脚本。
+fskill 是 gofenix 自己的技能集。结合 [tw93/Waza](https://github.com/tw93/Waza) 的脚本与 [pstack](https://github.com/cursor/plugins/tree/main/pstack) 的原则化思路，砍掉已被现代前沿模型内化的重型 SOP，保留 **9 个精简工作流**（`f-mode`、`think`、`hunt`、`check`、`ui`、`learn`、`write`、`handoff`、`health`）、内置在 [`skills/f-mode/references/principles.md`](skills/f-mode/references/principles.md) 的 **8 条短工程原则**以及确定性检查脚本。
 
 每条技能都能用 `/name` 或 `$name` 调用；`think`、`hunt`、`check` 也会按任务匹配自动生效，其余 6 条只在显式调用或进入 `/f-mode` 后运行。
 
@@ -155,7 +151,6 @@ rm -f ~/.claude/statusline.sh
 rm -f ~/.claude/rules/english.md
 rm -f ~/.claude/rules/anti-patterns.md
 rm -f ~/.claude/rules/fskill-routing.md
-rm -f ~/.claude/rules/principles.md
 rm -f ~/.claude/rules/clarity.md
 ```
 

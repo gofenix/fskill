@@ -18,7 +18,7 @@ fskill pairs **9 lean workflow skills** with **8 `pstack`-style engineering prin
 
 | Skill | When | What it does |
 | :--- | :--- | :--- |
-| [`/f-mode`](skills/f-mode/SKILL.md) | Route | Enter explicitly, then select one workflow below and consult shared engineering principles. |
+| [`/f-mode`](skills/f-mode/SKILL.md) | Route | Enter explicitly, then select one workflow below and consult built-in engineering principles. |
 | [`/think`](skills/think/SKILL.md) | Decide | Pre-implementation plan, value judgment (`Drop/Keep/Pivot`), scope triage, and `grill me` pressure testing. |
 | [`/hunt`](skills/hunt/SKILL.md) | Find the problem | Root-cause debugging with runtime evidence, plus single-hypothesis metric optimization. |
 | [`/check`](skills/check/SKILL.md) | Review | Evidence-backed diff/PR review, release judgment, audit signals, and incident replay. |
@@ -26,7 +26,7 @@ fskill pairs **9 lean workflow skills** with **8 `pstack`-style engineering prin
 | [`/learn`](skills/learn/SKILL.md) [`/write`](skills/write/SKILL.md) | Read and write | Fetch one URL/PDF or synthesize primary sources; de-AI prose and release notes (explicit call). |
 | [`/handoff`](skills/handoff/SKILL.md) [`/health`](skills/health/SKILL.md) | Keep | Compact session handoff, agent config/hooks/MCP/token-tool audits, and rule pruning (explicit call). |
 
-**8 engineering principles ([`rules/principles.md`](rules/principles.md), bundled in [`f-mode`](skills/f-mode/references/principles.md)):** Subtract before you add · Attack the premise · Fix root causes · Prove it works · Test behavior · Explain the number · Encode lessons in structure · Respect boundaries
+**8 engineering principles ([`skills/f-mode/references/principles.md`](skills/f-mode/references/principles.md), loaded by skill):** Subtract before you add · Attack the premise · Fix root causes · Prove it works · Test behavior · Explain the number · Encode lessons in structure · Respect boundaries
 
 Enter `/f-mode` (Codex: `$f-mode`; plugin: `/fskill:f-mode`) once, then describe your tasks normally. It routes within this session until `/f-mode off`; `/f-mode status` reports state. Direct commands such as `/hunt` take priority without closing f-mode. New sessions start off. Mode selects workflows, not action permissions. See [skills/RESOLVER.md](skills/RESOLVER.md) for the full trigger map.
 
@@ -125,10 +125,6 @@ Optional rules apply beyond skill invocations when installed into your agent's p
   # Routing hint: think/hunt/check may auto-enter on matching tasks; explicit commands for the rest, goal-based routing inside /f-mode
   bash "$FSKILL_RULE_SCRIPT" fskill-routing claude-code
 
-  # Engineering principles: 8 concise pstack-style invariants without adding skill folders
-  # Principles is available on main; it is not in the current release yet.
-  FSKILL_REF=main bash "$FSKILL_RULE_SCRIPT" principles claude-code
-
   # Clear everyday replies: consistent terms, explicit conditions, preserved uncertainty
   # Clarity is available on main; it is not in the current release yet.
   FSKILL_REF=main bash "$FSKILL_RULE_SCRIPT" clarity claude-code
@@ -143,7 +139,7 @@ Optional rules apply beyond skill invocations when installed into your agent's p
 
 ## Why
 
-fskill is gofenix's skill set, built from [tw93/Waza](https://github.com/tw93/Waza)'s tooling and [pstack](https://github.com/cursor/plugins/tree/main/pstack)'s principle-first design. Instead of bloating contexts with textbook multi-file SOPs that frontier models already know, it keeps **9 lean workflows** (`f-mode`, `think`, `hunt`, `check`, `ui`, `learn`, `write`, `handoff`, `health`), concise shared engineering principles in [`rules/principles.md`](rules/principles.md), and deterministic scripts for checks models shouldn't guess.
+fskill is gofenix's skill set, built from [tw93/Waza](https://github.com/tw93/Waza)'s tooling and [pstack](https://github.com/cursor/plugins/tree/main/pstack)'s principle-first design. Instead of bloating contexts with textbook multi-file SOPs that frontier models already know, it keeps **9 lean workflows** (`f-mode`, `think`, `hunt`, `check`, `ui`, `learn`, `write`, `handoff`, `health`), concise built-in engineering principles in [`skills/f-mode/references/principles.md`](skills/f-mode/references/principles.md), and deterministic scripts for checks models shouldn't guess.
 
 Enter any skill with `/name` or `$name`. `think`, `hunt`, and `check` trigger on matching tasks; the other six wait for an explicit call.
 
@@ -155,7 +151,6 @@ rm -f ~/.claude/statusline.sh
 rm -f ~/.claude/rules/english.md
 rm -f ~/.claude/rules/anti-patterns.md
 rm -f ~/.claude/rules/fskill-routing.md
-rm -f ~/.claude/rules/principles.md
 rm -f ~/.claude/rules/clarity.md
 ```
 

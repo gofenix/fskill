@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "fskill",
-  "description": "Personal skill collection for Claude Code, Codex, Antigravity, OpenCode, and Pi: 9 lean workflow skills with explicit /f-mode routing and concise engineering principles. think, hunt, and check also trigger on matching tasks; the remaining six stay explicit-only.",
+  "description": "Personal skill collection for Claude Code, Codex, Antigravity, OpenCode, and Pi: 9 lean workflow skills with explicit /f-mode routing and built-in engineering principles. think, hunt, and check also trigger on matching tasks; the remaining six stay explicit-only.",
   "owner": {
     "name": "gofenix",
     "email": "gofenix@users.noreply.github.com"
@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "fskill",
-      "description": "Installs the full fskill toolkit: 9 lean workflow skills plus shared engineering principles under the fskill namespace (/fskill:think, /fskill:check, /fskill:ui, etc.). For one skill on Claude Code v2.1.143 or newer, use /plugin install fskill-<name>@fskill.",
+      "description": "Installs the full fskill toolkit: 9 lean workflow skills with built-in engineering principles under the fskill namespace (/fskill:think, /fskill:check, /fskill:ui, etc.). For one skill on Claude Code v2.1.143 or newer, use /plugin install fskill-<name>@fskill.",
       "version": "3.39.0",
       "category": "development",
       "source": "./",
