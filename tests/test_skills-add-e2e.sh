@@ -38,7 +38,7 @@ if ! HOME="$test_home" npx --yes skills add "$tmpdir/repo" -a claude-code -g -y 
   fi
 fi
 
-# Every source skill, including the mode entrypoint, must be installed.
+# Every source skill must be installed cleanly.
 for source in "$ROOT"/skills/*/SKILL.md; do
   skill="$(basename "$(dirname "$source")")"
   target="$test_home/.claude/skills/$skill/SKILL.md"
@@ -48,12 +48,6 @@ for source in "$ROOT"/skills/*/SKILL.md; do
     exit 1
   fi
 done
-
-# Standalone mode installs cannot depend on the source repository's RESOLVER.
-cmp "$ROOT/skills/f-mode/references/routing.md" \
-  "$test_home/.claude/skills/f-mode/references/routing.md"
-cmp "$ROOT/skills/f-mode/references/principles.md" \
-  "$test_home/.claude/skills/f-mode/references/principles.md"
 
 # Frontmatter survived the copy: re-run verify_skills.py against the installed
 # skill root and confirm the same name/description/version contract holds.

@@ -5,39 +5,7 @@ is covered by the shell smoke (tests/test_codegen.sh); here we test the small
 transforms.
 """
 
-import pytest
-
 import build_metadata as bm
-
-
-def test_shared_assets_do_not_copy_root_license_into_skills(tmp_path):
-    for name in ("read", "f-mode"):
-        directory = tmp_path / "skills" / name
-        directory.mkdir(parents=True)
-        (directory / "SKILL.md").write_text("skill body")
-    license_file = tmp_path / "LICENSE"
-    license_file.write_text("original notice\n")
-    assets = bm.collect_skill_shared_assets(tmp_path)
-    assert not any(path.endswith("/NOTICE.md") for path in assets)
-    license_file.write_text("updated notice\n")
-    assets = bm.collect_skill_shared_assets(tmp_path)
-    assert not any(path.endswith("/NOTICE.md") for path in assets)
-
-
-@pytest.mark.parametrize("skill", ["f-mode", "f-help"])
-def test_standalone_entrypoint_carries_current_routing_without_repo_paths(tmp_path, skill):
-    mode = tmp_path / "skills" / skill
-    mode.mkdir(parents=True)
-    (mode / "SKILL.md").write_text("Read references/routing.md")
-    resolver = tmp_path / "skills/RESOLVER.md"
-    resolver.write_text("| broken | `skills/hunt/SKILL.md` |\n")
-    assets = bm.collect_skill_shared_assets(tmp_path)
-    assert assets[f"skills/{skill}/references/routing.md"] == b"| broken | `hunt` |\n"
-    # A scope update must reach standalone installs as well as plugin mirrors.
-    resolver.write_text("| prose | `skills/write/SKILL.md` |\n")
-    assets = bm.collect_skill_shared_assets(tmp_path)
-    assert assets[f"skills/{skill}/references/routing.md"] == b"| prose | `write` |\n"
-    assert bm.shared_asset_source(f"skills/{skill}/references/routing.md") == "skills/RESOLVER.md"
 
 
 def test_codex_policy_follows_disable_model_invocation(tmp_path):
@@ -164,7 +132,7 @@ def test_collect_codex_plugin_tree_ignores_local_cache_files(tmp_path):
     (rules_dir / "fskill-routing.md").write_text("routing\n")
     (rules_dir / ".DS_Store").write_bytes(b"noise")
 
-    tree = bm.collect_codex_plugin_tree(tmp_path, "{}\n", "{}\n", {})
+    tree = bm.collect_codex_plugin_tree(tmp_path, "{}\n", "{}\n")
 
     assert ".codex-plugin/plugin.json" in tree
     assert "plugin.json" in tree

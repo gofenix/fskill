@@ -318,6 +318,7 @@ RETIRED_SKILL_NAMES = (
     "wizard",
     "catchup",
     "f-help",
+    "f-mode",
     "retro",
     "p-subtract-before-add",
     "p-attack-the-premise",

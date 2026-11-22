@@ -29,7 +29,6 @@ fi
 
 # Required helper scripts and keeper references are bundled.
 for required in \
-  skills/f-mode/references/principles.md \
   skills/check/references/review-patterns.md \
   skills/check/references/release-artifacts.md \
   skills/check/references/incident-ledger.md \
@@ -52,7 +51,7 @@ for required in \
   grep -qx "$required" "$tmpdir/manifest"
 done
 
-# Allowlist contract: build-only files and dev metadata never ship.
+# Allowlist contract: build-only files and retired rules never ship.
 for forbidden in \
   .gitignore \
   Makefile \
@@ -83,11 +82,9 @@ fi
 # Root SKILL.md inlines every workflow section and rewrites relative refs.
 root_skill=$(unzip -p "$tmpdir/fskill.zip" SKILL.md)
 [[ "$root_skill" == *"SKILL: check"* ]] || { echo "expected 'SKILL: check' section in root SKILL.md"; exit 1; }
-if [[ "$root_skill" == *"SKILL: p-"* ]]; then
-  echo "unexpected p-* skill section in root SKILL.md"; exit 1
+if [[ "$root_skill" == *"SKILL: p-"* ]] || [[ "$root_skill" == *"SKILL: f-mode"* ]]; then
+  echo "unexpected retired skill section in root SKILL.md"; exit 1
 fi
-unzip -p "$tmpdir/fskill.zip" skills/f-mode/references/principles.md > "$tmpdir/fmode-principles.md"
-cmp "$ROOT/skills/f-mode/references/principles.md" "$tmpdir/fmode-principles.md"
 if [[ "$root_skill" == *"skills/check/SKILL.md"* ]]; then
   echo "package root should not reference nested SKILL.md"; exit 1
 fi

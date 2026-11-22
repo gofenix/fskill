@@ -14,8 +14,6 @@ Generated files:
                                         the only skill tree)
   - README.md                          installer URLs on latest release assets
   - package.json                       npm/Pi package metadata pinned to VERSION
-  - skills/f-mode/references/routing.md
-                                        standalone copy of skills/RESOLVER.md
   - skills/*/agents/openai.yaml        Codex invocation policy derived from each
                                         skill's disable-model-invocation field
   - scripts/setup-rule.sh              default FSKILL_REF pinned to VERSION
@@ -52,9 +50,9 @@ CLAUDE_MARKETPLACE_TOP = {
     "name": "fskill",
     "description": (
         "Personal skill collection for Claude Code, Codex, Antigravity, "
-        "OpenCode, and Pi: 9 lean workflow skills with explicit /f-mode routing "
-        "and built-in engineering principles. think, hunt, and check also trigger "
-        "on matching tasks; the remaining six stay explicit-only."
+        "OpenCode, and Pi: 8 lean workflow skills with built-in engineering "
+        "principles. think, hunt, and check trigger on matching tasks; ui, "
+        "learn, write, handoff, and health stay explicit-only."
     ),
     "owner": {
         "name": "gofenix",
@@ -63,7 +61,7 @@ CLAUDE_MARKETPLACE_TOP = {
 }
 
 BUNDLE_DESCRIPTION = (
-    "Installs the full fskill toolkit: 9 lean workflow skills with built-in "
+    "Installs the full fskill toolkit: 8 lean workflow skills with built-in "
     "engineering principles under the fskill namespace (/fskill:think, "
     "/fskill:check, /fskill:ui, etc.). For one skill on Claude Code v2.1.143 "
     "or newer, use /plugin install fskill-<name>@fskill."
@@ -81,8 +79,8 @@ AUTHOR = {
 }
 
 CODEX_DESCRIPTION = (
-    "Lean engineering workflow skills with built-in engineering principles for Codex, "
-    "and explicit /f-mode session routing. Direct commands remain available."
+    "Eight lean engineering workflow skills with built-in principles for Codex. "
+    "think, hunt, and check auto-trigger when tasks match; five stay explicit-only."
 )
 
 
@@ -171,9 +169,9 @@ def build_codex_plugin(version: str) -> dict:
             "displayName": "fskill",
             "shortDescription": "Engineering workflow skills for Codex",
             "longDescription": (
-                "fskill packages 9 lean engineering workflow skills (session routing, planning, debugging, "
+                "fskill packages 8 lean engineering workflow skills (planning, debugging, "
                 "review, UI, research, writing, handoff, and health) with built-in engineering principles. "
-                "think, hunt, and check also trigger when the task fits; the remaining six require an explicit call."
+                "think, hunt, and check also trigger when the task fits; the remaining five require an explicit call."
             ),
             "developerName": "gofenix",
             "category": CODEX_CATEGORY,
@@ -351,20 +349,6 @@ def bytes_diff(label: str, expected: bytes, actual: bytes) -> str:
     )
 
 
-def collect_skill_shared_assets(root: Path) -> dict[str, bytes]:
-    """Per-skill copies of routing metadata that standalone installs need locally."""
-    generated: dict[str, bytes] = {}
-    for name in ("f-mode", "f-help"):
-        entrypoint = root / f"skills/{name}/SKILL.md"
-        if entrypoint.exists() and "references/routing.md" in entrypoint.read_text():
-            resolver = root / "skills/RESOLVER.md"
-            # Standalone installs carry only this skill's directory. Resolve
-            # installed skill names through the host catalog, not repo paths.
-            routing = re.sub(r"`skills/([a-z][a-z0-9_-]*)/SKILL\.md`", r"`\1`", resolver.read_text())
-            generated[f"skills/{name}/references/routing.md"] = routing.encode("utf-8")
-    return generated
-
-
 def collect_codex_policies(root: Path) -> dict[str, bytes]:
     """Per-skill Codex policy derived from the skill's invocation frontmatter.
 
@@ -396,8 +380,6 @@ def render_openai_yaml(fields: dict) -> str:
 
 
 def shared_asset_source(rel: str) -> str:
-    if rel in ("skills/f-mode/references/routing.md", "skills/f-help/references/routing.md"):
-        return "skills/RESOLVER.md"
     if rel.endswith("/agents/openai.yaml"):
         return "the skill's SKILL.md disable-model-invocation frontmatter"
     return "repository source metadata"
@@ -407,11 +389,9 @@ def collect_codex_plugin_tree(
     root: Path,
     codex_plugin_rendered: str,
     agy_plugin_rendered: str,
-    generated_skill_files: dict[str, bytes],
 ) -> dict[str, bytes]:
     """Manifests only. Codex installs the repository root, so skills/ is the
     skill tree. Do not copy skills or rules under plugins/fskill."""
-    del generated_skill_files
     for source_name in ("skills", "rules"):
         if not (root / source_name).exists():
             raise SystemExit(
@@ -475,13 +455,11 @@ def main() -> int:
     for script, field_label, renderer in pinned_scripts:
         actual = script.read_text() if script.exists() else ""
         script_pairs.append((script, field_label, actual, renderer(actual)))
-    skill_shared_assets = collect_skill_shared_assets(root)
     codex_policies = collect_codex_policies(root)
     codex_plugin_tree = collect_codex_plugin_tree(
         root,
         codex_plugin_rendered,
         agy_plugin_rendered,
-        skill_shared_assets,
     )
 
     dispatcher_template = root / "scripts" / "dispatcher-template.md"
@@ -543,17 +521,6 @@ def main() -> int:
             )
             sys.stderr.write(diff("package.json", package_rendered, package_actual))
             drift = True
-        for rel, expected in skill_shared_assets.items():
-            path = root / rel
-            actual = path.read_bytes() if path.exists() else b""
-            if actual != expected:
-                print(
-                    f"DRIFT: {rel} is out of sync with {shared_asset_source(rel)}.\n"
-                    f"Run scripts/build_metadata.py (no flags) to regenerate.",
-                    file=sys.stderr,
-                )
-                sys.stderr.write(bytes_diff(rel, expected, actual))
-                drift = True
         for rel, expected in codex_policies.items():
             path = root / rel
             actual = path.read_bytes() if path.exists() else b""
@@ -594,7 +561,7 @@ def main() -> int:
         print("ok: README.md install URLs use latest release assets")
         print(f"ok: package.json pinned to v{version}")
         print(f"ok: installer defaults pinned to v{version}")
-        print("ok: skill-local shared assets match generator")
+        print("ok: skill Codex invocation policies match generator")
         print(f"ok: {dispatcher_target.relative_to(root)} matches generator")
         return 0
 
@@ -627,7 +594,7 @@ def main() -> int:
             print(f"wrote: {script.relative_to(root)} ({field_label}=v{version})")
         else:
             print(f"ok: {script.relative_to(root)} {field_label} already pinned")
-    for rel, expected in {**skill_shared_assets, **codex_policies}.items():
+    for rel, expected in codex_policies.items():
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         if not path.exists() or path.read_bytes() != expected:
