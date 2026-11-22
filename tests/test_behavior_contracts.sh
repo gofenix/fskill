@@ -14,6 +14,8 @@ health="$ROOT/skills/health/SKILL.md"
 write="$ROOT/skills/write/SKILL.md"
 
 test ! -d "$ROOT/skills/f-mode"
+test ! -d "$ROOT/rules"
+test ! -f "$ROOT/scripts/setup-rule.sh"
 grep -q '/check' "$check"
 grep -q '无需用户点名' "$check"
 grep -q '不扩大授权' "$check"

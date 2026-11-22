@@ -56,31 +56,3 @@ copy_repo() {
   # must not leak into the copy and diverge it from what actually ships.
   ( cd "$ROOT" && git ls-files --cached --others --exclude-standard -z | tar --null -cf - -T - ) | ( cd "$dest" && tar -xf - )
 }
-
-# Stub curl that drops a fixed payload at the -o output path. Used by installer
-# smokes so they can verify download-then-write logic without hitting the
-# network. First arg is the literal payload to emit (newlines via \n).
-write_stub_curl() {
-  local bin_dir="$1"
-  local payload="$2"
-  cat >"$bin_dir/curl" <<CURL
-#!/bin/bash
-outfile=""
-while [ "\$#" -gt 0 ]; do
-  if [ "\$1" = "-o" ]; then outfile="\$2"; shift 2; else shift; fi
-done
-printf '%s' "${payload}" > "\$outfile"
-CURL
-  chmod +x "$bin_dir/curl"
-}
-
-# Build a stub PATH bin dir with the tools setup-rule.sh needs (python3,
-# mkdir, mktemp, rm, plus tr/awk for the Title Case marker fallback) symlinked
-# from the real environment. Returns the bin_dir path.
-prepare_codex_installer_bin() {
-  local bin_dir="$1" name
-  mkdir -p "$bin_dir"
-  for name in python3 mkdir mktemp rm mv tr awk; do
-    ln -s "$(command -v "$name")" "$bin_dir/$name"
-  done
-}

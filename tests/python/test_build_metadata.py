@@ -30,21 +30,21 @@ def test_codex_policy_follows_disable_model_invocation(tmp_path):
 
 
 def test_render_readme_rewrites_main_to_latest_asset():
-    body = "curl https://raw.githubusercontent.com/gofenix/fskill/main/scripts/setup-rule.sh"
+    body = "curl https://raw.githubusercontent.com/gofenix/fskill/main/scripts/setup-statusline.sh"
     out = bm.render_readme(body)
-    assert "https://github.com/gofenix/fskill/releases/latest/download/setup-rule.sh" in out
+    assert "https://github.com/gofenix/fskill/releases/latest/download/setup-statusline.sh" in out
     assert "raw.githubusercontent.com" not in out
 
 
 def test_render_readme_rewrites_pinned_version_to_latest_asset():
-    body = "curl https://raw.githubusercontent.com/gofenix/fskill/v1.2.3/scripts/setup-rule.sh"
+    body = "curl https://raw.githubusercontent.com/gofenix/fskill/v1.2.3/scripts/setup-statusline.sh"
     out = bm.render_readme(body)
-    assert "https://github.com/gofenix/fskill/releases/latest/download/setup-rule.sh" in out
+    assert "https://github.com/gofenix/fskill/releases/latest/download/setup-statusline.sh" in out
     assert "v1.2.3" not in out
 
 
 def test_render_readme_no_change_when_already_latest_asset():
-    body = "curl https://github.com/gofenix/fskill/releases/latest/download/setup-rule.sh"
+    body = "curl https://github.com/gofenix/fskill/releases/latest/download/setup-statusline.sh"
     assert bm.render_readme(body) == body
 
 
@@ -126,18 +126,13 @@ def test_collect_codex_plugin_tree_ignores_local_cache_files(tmp_path):
     cache_dir = skill_script_dir / "__pycache__"
     cache_dir.mkdir()
     (cache_dir / "run.cpython-314.pyc").write_bytes(b"cache")
-
-    rules_dir = tmp_path / "rules"
-    rules_dir.mkdir()
-    (rules_dir / "fskill-routing.md").write_text("routing\n")
-    (rules_dir / ".DS_Store").write_bytes(b"noise")
+    (tmp_path / "skills" / "check" / ".DS_Store").write_bytes(b"noise")
 
     tree = bm.collect_codex_plugin_tree(tmp_path, "{}\n", "{}\n")
 
     assert ".codex-plugin/plugin.json" in tree
     assert "plugin.json" in tree
     assert "plugins/fskill/skills/check/scripts/run.py" not in tree
-    assert "plugins/fskill/rules/fskill-routing.md" not in tree
     assert all("__pycache__" not in path for path in tree)
     assert all(not path.endswith((".pyc", ".DS_Store")) for path in tree)
 

@@ -48,7 +48,7 @@ flt=$(make_tmpdir)
 cat > "$flt/allow.txt" <<'TXT'
 # default-deny allowlist fixture
 skills/**
-rules/anti-patterns.md
+scripts/statusline.sh
 README.md
 TXT
 
@@ -56,7 +56,7 @@ out=$(printf '%s\n' \
   "skills/check/SKILL.md" \
   "skills/check/scripts/audit_signals.py" \
   "skills/check/__pycache__/x.pyc" \
-  "rules/anti-patterns.md" \
+  "scripts/statusline.sh" \
   "README.md" \
   "secret.env" \
   "build/x.pyc" \
@@ -72,7 +72,7 @@ assert_filtered() { # label, needle, want-present(1)/absent(0)
   fi
 }
 assert_filtered "allows nested script" "skills/check/scripts/audit_signals.py" 1
-assert_filtered "allows exact rule"    "rules/anti-patterns.md"                1
+assert_filtered "allows exact script"  "scripts/statusline.sh"                  1
 assert_filtered "allows README"        "README.md"                            1
 assert_filtered "excludes per-skill SKILL.md" "skills/check/SKILL.md"         0
 assert_filtered "excludes __pycache__/.pyc"   "skills/check/__pycache__/x.pyc" 0

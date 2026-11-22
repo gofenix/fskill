@@ -47,7 +47,7 @@ fi
 grep -q '全角空格' "$tmpdir/wide.out"
 
 # AI-flavor checker: skip fenced code blocks for dense_hen_judgments / over_even_paragraphs,
-# and allow progressive "不只是 ... 更是 ..." phrasing per rules/chinese.md.
+# and allow progressive "不只是 ... 更是 ..." phrasing per skills/write/references/write-zh.md.
 FLAVOR_CHECKER="$ROOT/skills/write/scripts/check-ai-flavor.sh"
 cat > "$tmpdir/flavor-clean.md" <<'MD'
 # 标题

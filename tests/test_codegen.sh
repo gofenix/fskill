@@ -79,7 +79,7 @@ test "$(jq -r '.publishConfig.access' "$tmpdir/regen/package.json")" = "public"
 copy_repo "$tmpdir/readme"
 version=$(cat "$tmpdir/readme/VERSION")
 sed -i.bak \
-  "s|https://github.com/gofenix/fskill/releases/latest/download/setup-rule.sh|https://raw.githubusercontent.com/gofenix/fskill/v${version}/scripts/setup-rule.sh|g; s|https://github.com/gofenix/fskill/releases/latest/download/setup-statusline.sh|https://raw.githubusercontent.com/gofenix/fskill/v${version}/scripts/setup-statusline.sh|g" \
+  "s|https://github.com/gofenix/fskill/releases/latest/download/setup-statusline.sh|https://raw.githubusercontent.com/gofenix/fskill/v${version}/scripts/setup-statusline.sh|g" \
   "$tmpdir/readme/README.md"
 rm "$tmpdir/readme/README.md.bak"
 if (cd "$tmpdir/readme" && python3 scripts/build_metadata.py --check >"$tmpdir/readme.out" 2>"$tmpdir/readme.err"); then
@@ -87,7 +87,6 @@ if (cd "$tmpdir/readme" && python3 scripts/build_metadata.py --check >"$tmpdir/r
 fi
 grep -q "README.md installer URLs must use latest release assets" "$tmpdir/readme.err"
 (cd "$tmpdir/readme" && python3 scripts/build_metadata.py >"$tmpdir/readme-regen.out")
-grep -q "gofenix/fskill/releases/latest/download/setup-rule.sh" "$tmpdir/readme/README.md"
 grep -q "gofenix/fskill/releases/latest/download/setup-statusline.sh" "$tmpdir/readme/README.md"
 if grep -q "raw.githubusercontent.com/gofenix/fskill/.*/scripts/setup-" "$tmpdir/readme/README.md"; then
   echo "README still has raw installer URLs after regen"; exit 1
@@ -120,15 +119,13 @@ test "$(jq -r '.publishConfig.access' "$tmpdir/package/package.json")" = "public
 copy_repo "$tmpdir/scripts"
 version=$(cat "$tmpdir/scripts/VERSION")
 sed -i.bak 's|FSKILL_REF="${FSKILL_REF:-v'"$version"'}"|FSKILL_REF="${FSKILL_REF:-main}"|g' \
-  "$tmpdir/scripts/scripts/setup-rule.sh" \
   "$tmpdir/scripts/scripts/setup-statusline.sh"
-rm "$tmpdir/scripts/scripts/setup-rule.sh.bak" "$tmpdir/scripts/scripts/setup-statusline.sh.bak"
+rm "$tmpdir/scripts/scripts/setup-statusline.sh.bak"
 if (cd "$tmpdir/scripts" && python3 scripts/build_metadata.py --check >"$tmpdir/scripts.out" 2>"$tmpdir/scripts.err"); then
   echo "build_metadata --check should detect unpinned installer FSKILL_REF"; exit 1
 fi
 grep -q 'default FSKILL_REF is not pinned' "$tmpdir/scripts.err"
 (cd "$tmpdir/scripts" && python3 scripts/build_metadata.py >"$tmpdir/scripts-regen.out")
-grep -q 'FSKILL_REF="${FSKILL_REF:-v'"$version"'}"' "$tmpdir/scripts/scripts/setup-rule.sh"
 grep -q 'FSKILL_REF="${FSKILL_REF:-v'"$version"'}"' "$tmpdir/scripts/scripts/setup-statusline.sh"
 
 # Dispatcher routing table is also generated; tampering the committed copy

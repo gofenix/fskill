@@ -38,7 +38,6 @@ required = {
     "package.json",
     "README.md",
     "LICENSE",
-    "rules/anti-patterns.md",
     "scripts/statusline.sh",
     "skills/check/SKILL.md",
 }
@@ -65,6 +64,7 @@ forbidden = {
     "scripts/dispatcher.md",
     "scripts/package-skill.sh",
     "scripts/packaging_filter.py",
+    "scripts/setup-rule.sh",
     "scripts/skill_checks.py",
     "scripts/skill_frontmatter.py",
     "scripts/validate_package.py",
@@ -73,6 +73,10 @@ forbidden = {
 leaked = sorted(forbidden & files)
 if leaked:
     raise SystemExit(f"forbidden npm package files leaked: {leaked}")
+
+leaked_rules = sorted(path for path in files if path.startswith("rules/"))
+if leaked_rules:
+    raise SystemExit(f"retired rules/ files leaked into npm package: {leaked_rules}")
 
 pycache = sorted(path for path in files if "__pycache__" in path or path.endswith(".pyc"))
 if pycache:

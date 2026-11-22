@@ -9,13 +9,11 @@ import pytest
 
 from markdown_fragments import github_heading_inventory
 from skill_checks import (
-    check_anti_patterns_contract,
     check_codex_marketplace,
     check_codex_plugin,
     check_context_classifier_literals,
     check_description_conformance,
     check_durable_context,
-    check_english_coaching_guard,
     check_markdown_links,
     check_no_automatic_update_checks,
     check_outcome_contract,
@@ -274,8 +272,6 @@ def write_codex_manifest(root, version="1.2.3", display_name="fskill"):
     plugin_dir.mkdir(parents=True)
     (root / "skills" / "check").mkdir(parents=True)
     (root / "skills" / "check" / "SKILL.md").write_text("skill body\n")
-    (root / "rules").mkdir()
-    (root / "rules" / "fskill-routing.md").write_text("routing rule\n")
     (plugin_dir / "plugin.json").write_text(
         """{
   "name": "fskill",
@@ -334,7 +330,7 @@ def test_codex_plugin_ignores_local_cache_files(tmp_path, capsys):
     cache_dir = tmp_path / "skills" / "check" / "__pycache__"
     cache_dir.mkdir()
     (cache_dir / "SKILL.cpython-314.pyc").write_bytes(b"cache")
-    (tmp_path / "rules" / ".DS_Store").write_bytes(b"noise")
+    (tmp_path / "skills" / "check" / ".DS_Store").write_bytes(b"noise")
 
     check_codex_plugin(tmp_path, "1.2.3")
 
@@ -361,111 +357,42 @@ def test_codex_marketplace_rejects_wrong_source(tmp_path, capsys):
     assert "CODEX MARKETPLACE ENTRY DRIFT" in capsys.readouterr().err
 
 
-# ---- check_anti_patterns_contract -----------------------------------------
-
-
-def write_anti_patterns(root, body):
-    rules = root / "rules"
-    rules.mkdir()
-    (rules / "anti-patterns.md").write_text(body)
-
-
-def test_anti_patterns_contract_happy_path(tmp_path, capsys):
-    write_anti_patterns(
-        tmp_path,
-        "| # | Pattern | Wrong | Right |\n"
-        "|---|---------|-------|-------|\n"
-        "| 1 | Scope creep | Add unrelated work | Keep scope tight |\n"
-        "| 2 | Public skill surface leak | Copy repo rituals into shared rules | Extract generic behavior |\n",
-    )
-
-    check_anti_patterns_contract(tmp_path)
-    assert "ok: anti-patterns contract" in capsys.readouterr().out
-
-
-def test_anti_patterns_contract_rejects_project_name(tmp_path, capsys):
-    write_anti_patterns(
-        tmp_path,
-        "| # | Pattern | Wrong | Right |\n"
-        "|---|---------|-------|-------|\n"
-        "| 1 | fskill-specific rule | Copy repo rituals | Extract generic behavior |\n",
-    )
-
-    with pytest.raises(SystemExit):
-        check_anti_patterns_contract(tmp_path)
-    assert "ANTI-PATTERN PROJECT NAME LEAK" in capsys.readouterr().err
-
-
-def test_anti_patterns_contract_rejects_stale_specialization(tmp_path, capsys):
-    write_anti_patterns(
-        tmp_path,
-        "| # | Pattern | Wrong | Right |\n"
-        "|---|---------|-------|-------|\n"
-        "| 1 | Project fact promoted to global skill | Copy repo rituals | Extract generic behavior |\n",
-    )
-
-    with pytest.raises(SystemExit):
-        check_anti_patterns_contract(tmp_path)
-    assert "ANTI-PATTERN STALE SPECIALIZATION" in capsys.readouterr().err
-
-
-# ---- localized rule guards ----------------------------------------------
+# ---- durable context guards ----------------------------------------------
 
 
 @pytest.mark.parametrize(
-    "guards",
+    "body",
     [
-        ("Chinese-only messages", "already-natural English, stay silent"),
-        ("纯中文消息不附加纠正", "已经自然的英文不附加纠正"),
+        "Current state overrides memory; never read raw transcripts and memory never grants permission.",
+        "当前状态优先于旧记忆，不读原始对话且不授予权限。",
     ],
 )
-def test_english_coaching_accepts_each_language(tmp_path, guards):
-    rules = tmp_path / "rules"
-    rules.mkdir()
-    rule = rules / "english.md"
-    rule.write_text("\n".join(guards))
+def test_durable_context_accepts_each_language(tmp_path, body):
+    skill_dir = tmp_path / "skills" / "check"
+    skill_dir.mkdir(parents=True)
+    skill_md = skill_dir / "SKILL.md"
+    skill_md.write_text(body)
 
-    check_english_coaching_guard(tmp_path)
+    check_durable_context(tmp_path, [skill_md])
 
 
 @pytest.mark.parametrize(
-    "guards",
+    "prose",
     [
-        ("Chinese-only messages", "already-natural English, stay silent"),
-        ("纯中文消息不附加纠正", "已经自然的英文不附加纠正"),
+        "Current state overrides memory; memory never grants permission.",
+        "当前状态优先于旧记忆，不授予权限。",
     ],
 )
-@pytest.mark.parametrize("missing_index", [0, 1])
-def test_english_coaching_rejects_each_missing_guard(tmp_path, guards, missing_index, capsys):
-    rules = tmp_path / "rules"
-    rules.mkdir()
-    (rules / "english.md").write_text(guards[1 - missing_index])
-
-    with pytest.raises(SystemExit):
-        check_english_coaching_guard(tmp_path)
-
-    assert "ENGLISH COACHING GUARD" in capsys.readouterr().err
-
-
-@pytest.mark.parametrize("guard", ["do not read raw transcripts", "不读取原始对话记录"])
-def test_durable_context_accepts_each_language(tmp_path, guard):
-    rules = tmp_path / "rules"
-    rules.mkdir()
-    (rules / "durable-context.md").write_text(guard)
-
-    check_durable_context(tmp_path, [])
-
-
-@pytest.mark.parametrize("prose", ["Read local summaries.", "只读本地摘要。"])
 def test_durable_context_rejects_missing_transcript_guard(tmp_path, prose, capsys):
-    rules = tmp_path / "rules"
-    rules.mkdir()
-    (rules / "durable-context.md").write_text(prose)
+    skill_dir = tmp_path / "skills" / "check"
+    skill_dir.mkdir(parents=True)
+    skill_md = skill_dir / "SKILL.md"
+    skill_md.write_text(prose)
 
     with pytest.raises(SystemExit):
-        check_durable_context(tmp_path, [])
+        check_durable_context(tmp_path, [skill_md])
 
-    assert "SHARED RULE MAY OVERREAD" in capsys.readouterr().err
+    assert "DURABLE CONTEXT MISSING BOUNDARY GUARD" in capsys.readouterr().err
 
 
 # ---- check_context_classifier_literals -----------------------------------

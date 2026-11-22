@@ -67,15 +67,12 @@ for forbidden in \
   scripts/skill_checks.py \
   scripts/skill_frontmatter.py \
   scripts/validate_package.py \
-  rules/delegation-budget.md \
-  rules/durable-context.md \
-  rules/typescript-style.md \
-  rules/principles.md; do
+  scripts/setup-rule.sh; do
   if grep -qx "$forbidden" "$tmpdir/manifest"; then
     echo "forbidden file leaked into package: $forbidden"; exit 1
   fi
 done
-if grep -qE '^(docs|tests|\.github|\.claude-plugin|\.codex-plugin|\.agents|plugins)/' "$tmpdir/manifest"; then
+if grep -qE '^(docs|tests|rules|\.github|\.claude-plugin|\.codex-plugin|\.agents|plugins)/' "$tmpdir/manifest"; then
   echo "forbidden directory leaked into package"; exit 1
 fi
 

@@ -147,18 +147,4 @@ if ! (cd "$tmpdir/repo8b" && python3 scripts/verify_skills.py --root . >"$tmpdir
   echo "verify-skills should accept Chinese descriptions with 显式调用 and 不用于"; exit 1
 fi
 
-# Case 9: ungrounded routing trigger inside CJK corner brackets 「」 is caught.
-copy_repo "$tmpdir/repo9"
-python3 -c "
-from pathlib import Path
-p = Path('$tmpdir/repo9/rules/fskill-routing.md')
-t = p.read_text()
-t = t.rstrip() + '\n| learn | 「读一个不存在的触发词」 |\n'
-p.write_text(t)
-"
-if (cd "$tmpdir/repo9" && python3 scripts/verify_skills.py --root . >"$tmpdir/routing.out" 2>"$tmpdir/routing.err"); then
-  echo "verify-skills should reject ungrounded 「」 routing triggers"; exit 1
-fi
-grep -q 'FSKILL ROUTING UNGROUNDED TRIGGER' "$tmpdir/routing.err"
-
 echo "verify-skills smoke: ok"
