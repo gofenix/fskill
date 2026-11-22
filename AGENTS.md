@@ -16,17 +16,16 @@ fskill is gofenix's skill set, combining Waza's practical tooling with `pstack`-
 - `LICENSE` - canonical MIT license, third-party Apache-2.0 terms, upstream copyright notices, and acknowledgements, maintained once at the repository root. UI adaptations credit Impeccable, taste-skill, and Emil Kowalski's apple-design. Do not duplicate the license under individual skills.
 - `skills/*/references/` - supporting references loaded only when needed (`review-patterns.md`, `release-artifacts.md`, `incident-ledger.md`, `ime-unicode.md`, `design-traps.md`, `design-motion.md`, `write-zh.md`, `write-en.md`, `read-methods.md`, `prune.md`).
 - `skills/*/scripts/` - deterministic helper scripts (`health`, `write`, `learn`, `check`).
-- `rules/` - 5 optional global behavior/writing rules installed only when the user opts in (`anti-patterns.md`, `fskill-routing.md`, `english.md`, `chinese.md`, `clarity.md`). Skill-scoped safeguards (such as memory boundaries in the 6 memory-aware skills) stay inline inside `skills/*/SKILL.md` so skill loading stays self-contained.
 - `.claude-plugin/marketplace.json` - **generated**. Edit `VERSION` or per-skill `SKILL.md` frontmatter and run `make regenerate`; never hand-edit.
 - `.agents/plugins/marketplace.json` - **generated** Codex repo marketplace. Points Codex at the repository root; never hand-edit.
 - `.codex-plugin/plugin.json` - **generated** Codex plugin manifest. `skills` is `./skills/`. Do not add a `plugins/fskill` copy of the skill tree.
 - `skills/*/agents/openai.yaml` - **generated** Codex invocation policy. Codex defaults a skill with no such file to implicit invocation, so codegen emits one for every skill from its `disable-model-invocation` frontmatter; never hand-edit, and keep the two hosts on the same policy.
 - `packaging.allowlist` - default-deny list of paths that ship in `fskill.zip`. New shippable assets must be added here explicitly; everything else is excluded.
 - `.github/workflows/` - public test and release automation. `release.yml` runs `make test` before `make package` so the tagged commit is gated by the same suite as PRs.
-- `scripts/build_metadata.py` - codegen for marketplace and plugin metadata, README install URLs, skill-local shared-context copies, and installer-script `FSKILL_REF` defaults. Run via `make regenerate`; CI checks drift via `make verify-generated`.
+- `scripts/build_metadata.py` - codegen for marketplace and plugin metadata, README install URLs, and installer-script `FSKILL_REF` defaults. Run via `make regenerate`; CI checks drift via `make verify-generated`.
 - `scripts/verify_skills.py` - the only validator entrypoint; a driver over the check inventory in `scripts/skill_checks.py` (content, distribution, and routing checks). The facade's import list is the canonical inventory; do not re-enumerate it here.
 - `scripts/package-skill.sh` + `scripts/packaging_filter.py` - build `dist/fskill.zip` from `packaging.allowlist`.
-- `scripts/setup-rule.sh` + `scripts/setup-statusline.sh` - public install helpers; `FSKILL_REF` defaults are codegen-pinned to the current release tag.
+- `scripts/setup-statusline.sh` - public statusline install helper; `FSKILL_REF` defaults are codegen-pinned to the current release tag.
 - `Makefile` - smoke discovery and packaging entrypoints. Adding a `tests/test_<name>.sh` file is enough to create a `smoke-<name>` target automatically.
 - `tests/test_*.sh` - one smoke per surface; sources `tests/test_helpers.sh` for tmpdir / repo-copy / stub-curl / instruction-file fixture factories. `tests/python/` holds the pytest unit layer (`make verify-unit`).
 
@@ -65,19 +64,19 @@ Before adding a capability, decide the layer deliberately:
 
 | Question | Yes | No |
 |---|---|---|
-| Does the user need judgment, adaptation, or follow-up questions? | Skill | Script or rule |
-| Does the same input always produce the same output? | Script or rule | Skill |
-| Is it a lookup, list, status check, or invariant check? | Script or rule | Skill |
-| Does behavior shift with conversation context? | Skill | Script or rule |
+| Does the user need judgment, adaptation, or follow-up questions? | Skill | Script or reference |
+| Does the same input always produce the same output? | Script | Skill |
+| Is it a lookup, list, status check, or invariant check? | Script | Skill |
+| Does behavior shift with conversation context? | Skill | Script or reference |
 
-Examples: `verify_skills.py` is a script; `rules/english.md` and `rules/chinese.md` are rules; `/think`, `/hunt`, `/check`, and `/health` are skills.
+Examples: `verify_skills.py` is a script; `skills/write/references/write-zh.md` is a conditional reference; `/think`, `/hunt`, `/check`, and `/health` are skills.
 
 - Put adaptive, judgment-heavy workflows in skills.
 - Put deterministic checks, lookups, and table-driven validation in scripts.
-- `rules/anti-patterns.md` owns cross-skill behavioral guardrails (AI failure modes that apply regardless of active skill). It reaches the full plugin, the Codex plugin and the Desktop ZIP, but `npx skills add` and the per-skill plugin entries install the skill directory alone, so a guardrail that must hold for every install needs its operative sentence in the skill body as well; the table is the canonical statement, not the delivery. Per-skill gotchas stay in each `skills/*/SKILL.md` Gotchas table; a gotcha belongs in `rules/anti-patterns.md` only when it applies identically across the skill set.
-- Catalogs consolidate, they do not accumulate. This covers `rules/anti-patterns.md` rows and every reference example list, banned-phrase list, and replacement table (`skills/write/references/*`, `skills/ui/references/*`, and the like). Before adding a row, pattern, banned phrase, or example, find the existing row or principle it instantiates and fold it in; never append a near-synonym or a third encoding of a rule already stated above. Keep wording generic enough to ship outside this repo. A reference file that re-lists items it already covers under a numbered pattern is drift, not coverage.
+- Cross-skill guardrails stay embedded inside the `skills/*/SKILL.md` workflows where they apply so every install path (`npx skills add`, per-skill plugin entries, full plugin, and Desktop ZIP) stays self-contained. Do not reintroduce standalone global optional rules under `rules/`.
+- Catalogs consolidate, they do not accumulate. This covers inline guardrail sentences and every reference example list, banned-phrase list, and replacement table (`skills/write/references/*`, `skills/ui/references/*`, and the like). Before adding a row, pattern, banned phrase, or example, find the existing rule or principle it instantiates and fold it in; never append a near-synonym or a third encoding of a rule already stated above. Keep wording generic enough to ship outside this repo. A reference file that re-lists items it already covers under a numbered pattern is drift, not coverage.
 - The no-op test prunes skill prose sentence by sentence: a line earns its place only if it changes behavior versus the model's default. Remove proven no-ops such as generic exhortations, and merge repeated constraints without losing their triggers, exceptions, or scope. When unsure whether a line changes behavior, preserve it until a concrete comparison resolves the uncertainty.
-- Rule and reference prose names the smell, it does not preach the virtue. This covers `rules/*.md` and `skills/*/references/*` alike: name the failure as a noun in the convention the file already uses (`报告腔`, `讲解腔`, `专家腔`) and let the NO/OK examples do the correcting. Never state a `be X` goal, and never open an anti-preaching rule with a preachy intro; an imperative heading becomes a noun smell-name.
+- Skill and reference prose names the smell, it does not preach the virtue. This covers `skills/*/references/*` alike: name the failure as a noun in the convention the file already uses (`报告腔`, `讲解腔`, `专家腔`) and let concrete examples do the correcting. Never state a `be X` goal, and never open an anti-preaching rule with a preachy intro; an imperative heading becomes a noun smell-name.
 - Leading words collapse a restated quality into one pretrained token the model already thinks with: `fast, deterministic, low-overhead` becomes a `tight` loop; `a repro you trust` becomes the loop that goes `red` on the bug. One token anchors a whole region of behavior and gives a sharper hook than the spelled-out triad, at fewer tokens. When a skill states the same quality three times, that is the passage to collapse into a leading word.
 - Keep `skills/RESOLVER.md` in sync when a skill description, trigger, or scope changes.
 - Keep each `description` short and precise: what it does, when to use it, and a `Not for` exclusion. Do not pad with synonym lists or "in any language" coverage; multilingual aliases belong in `when_to_use`.
@@ -85,13 +84,13 @@ Examples: `verify_skills.py` is a script; `rules/english.md` and `rules/chinese.
 - `SKILL.md` carries what every run of that skill needs; a body only some runs need belongs in `references/`, reached from a picker row or a conditional line that names the trigger. Mutually exclusive modes are the clearest case: a diff review should not pay for the release, triage, and audit playbooks. Deterministic checks keep going to `scripts/`; this rule is about where the judgment prose loads, not about splitting a skill.
 - Keep every workflow `SKILL.md` on one skeleton so they read as a set: a `🥷` first line inlined, then `## 交付约定` (目标, 完成条件, 依据, 交付形式), then concise inline memory boundaries for the 6 memory-aware skills under `## 调用边界`, then the lines the skill does not cross (`不用于`). Invocation is `/name` or `$name`; only `think`, `hunt`, and `check` may also be chosen by the model when the task matches them. Tables are compact `| a | b |` with no hand-aligned spacing; a numbered step sequence stays contiguous, with side-checks grouped under a step rather than wedged between two.
 - Avoid broad skills that mix unrelated workflows.
-- The set is the 8 lean workflow skills under `skills/` (`think`, `hunt`, `check` auto-triggerable; `ui`, `learn`, `write`, `handoff`, `health` explicit-only). Do not add, rename, or split a skill without an explicit decision. Behavior additions consolidate into existing skill workflows, `references/`, `rules/`, `scripts/`, or `rules/anti-patterns.md`.
+- The set is the 8 lean workflow skills under `skills/` (`think`, `hunt`, `check` auto-triggerable; `ui`, `learn`, `write`, `handoff`, `health` explicit-only). Do not add, rename, or split a skill without an explicit decision. Behavior additions consolidate into existing skill workflows, `skills/*/references/`, or `scripts/`.
 - Keep generic programmer capabilities in fskill. Project-specific constraints should be extracted from public repository context or user-provided task context.
 - Treat `code-review` as an invocation alias for fskill `check`, not as a separate generic skill.
 - Skill names stay short verbs (`check`, `think`). Decline requests to rename them or to prefix the skill names with `fskill-`. The `fskill-<name>` per-skill plugin ids in `.claude-plugin/marketplace.json` are the host's install namespace, not skill names. Short commands stay `/think`; the plugin namespace is `/fskill:check`.
 - fskill `check` must remain project-aware without depending on unpublished local files. It extracts commands, generated artifacts, risk areas, and release rules from the target diff, public docs, manifests, CI config, and user-provided context.
 - Keep distribution files self-contained for Claude Desktop and plugin installs. The release ZIP may inline sub-skill bodies into a generated root `SKILL.md`; source-of-truth skill content remains under `skills/*/SKILL.md`.
-- Keep the README easy to enter: a new reader should understand fskill in 30 seconds. The voice is gofenix's. Credit Waza, Matt Pocock skills, and pstack as upstream sources, with their notices preserved in LICENSE. Preserve the accepted structure and useful examples; remove repetition without imposing a shorter overall length. Detailed workflow rules belong in `skills/<name>/SKILL.md`, `rules/*.md`, or this file. Do not stack promotional sections at the top, and close promotional or provider-advertising PRs (banners, model lists, UTM links) in one sentence instead of merging; the README stays short and provider-neutral.
+- Keep the README easy to enter: a new reader should understand fskill in 30 seconds. The voice is gofenix's. Credit Waza, Matt Pocock skills, and pstack as upstream sources, with their notices preserved in LICENSE. Preserve the accepted structure and useful examples; remove repetition without imposing a shorter overall length. Detailed workflow rules belong in `skills/<name>/SKILL.md` or this file. Do not stack promotional sections at the top, and close promotional or provider-advertising PRs (banners, model lists, UTM links) in one sentence instead of merging; the README stays short and provider-neutral.
 
 ## Adding Or Changing A Skill
 
@@ -100,7 +99,7 @@ Use this path for any new skill or meaningful behavior change:
 1. Create or update `skills/<name>/SKILL.md`; keep the description short, precise, and triggerable, and include a `Not for ...` exclusion. Do not add a version field to frontmatter; `VERSION` is the single source of truth and the verifier rejects `metadata.version`.
 2. Update `skills/RESOLVER.md` routing rows so the new skill or changed scope is reachable; never hand-edit `.claude-plugin/marketplace.json` (run `make regenerate` instead).
 3. Keep fskill public: extract project-specific details from public repo context at runtime instead of hardcoding private paths, credentials, or one-machine workflow.
-4. Put deterministic enforcement in `scripts/` or `rules/`; keep only adaptive judgment in the skill body.
+4. Put deterministic enforcement in `scripts/`; keep only adaptive judgment in the skill body.
 5. If the new skill ships a new top-level asset (new dir under root, new helper script the user needs), add the path to `packaging.allowlist`. Default behavior is exclusion.
 6. Run `make regenerate` after frontmatter / VERSION edits, then `make test` and `make package` before release handoff.
 
@@ -112,13 +111,13 @@ Use this path for any new skill or meaningful behavior change:
 - Avoid hidden runtime dependencies. If a script needs a non-stdlib Python package, external CLI, or network resolver, declare it in CI/docs and add a smoke test that fails without it.
 - Shipped skill scripts (`skills/*/scripts/`) stay self-contained: they import only the standard library and run from an arbitrary target project. Do not extract their shared-looking helpers (file walks, parsers) into a root `scripts/` module. That module is dev/CI-only and not on `packaging.allowlist`, so importing it would couple a standalone shipped tool to the install layout and can break `npx skills add` installs. Benign duplication across two shipped scripts is the correct trade; if drift matters, align the copies in place rather than sharing a module. Mechanical definitions copied across shipped auditors (excluded dirs, source extensions, marker regexes) are pinned equal by `tests/python/test_auditor_alignment.py`; extend that test when a new definition gets copied, and keep thresholds per-product.
 - Installer scripts that fetch remote content must default to a release tag. Use `FSKILL_REF=main` only as an explicit bleeding-edge override.
-- Installer scripts that replace a file the user already has must stage the download into a sibling temp file and clean it up through one `EXIT`/`INT`/`TERM` trap, so neither a failed transfer nor an interrupt can leave partial content installed. `setup-rule.sh` and `setup-statusline.sh` are mirrors of this shape; a change to one belongs in both, and each guard needs a test that fails when that guard alone is removed.
+- Installer scripts that replace a file the user already has must stage the download into a sibling temp file and clean it up through one `EXIT`/`INT`/`TERM` trap, so neither a failed transfer nor an interrupt can leave partial content installed. Cover each cleanup and abort guard with a regression test in `tests/test_statusline-installer.sh`.
 - Report-only launchers must canonicalize every inherited or discovered executable candidate, including its reparse target, and reject candidates inside the audited project before first execution. Cover each discovery source in the platform test job.
-- One-off review reports, scorecards, or diagnostic snapshots do not belong in durable docs. Extract the stable rule into `AGENTS.md`, `CLAUDE.md`, `rules/`, `skills/*/references/`, or a verifier script, then drop the report.
+- One-off review reports, scorecards, or diagnostic snapshots do not belong in durable docs. Extract the stable rule into `AGENTS.md`, `CLAUDE.md`, `skills/*/references/`, or a verifier script, then drop the report.
 - Project case studies are inputs, not fskill policy. Only promote the transferable workflow rule; keep project-specific commands, paths, release rituals, and safety constraints in that project's public context.
 - Strip provenance when distilling a lesson. A rule earns its place by what it prevents, not by the incident it came from. Drop framing like "this came from a 615-line / 40k-char article" or "from one real review round"; keep the rule, lose the origin story. The metrics of the source artifact are never load-bearing.
-- Self-governing files must be collapsed, not just appended to. When a file's own header forbids monotonic growth (for example `rules/anti-patterns.md` and `skills/write/references/write-zh.md`), enforce it: fold new specifics back into existing principles and delete re-indexes, rather than treating the header as decoration.
-- Local-only instruction overlays are not durable source of truth. If a rule must guide future contributors or packaged agents, put it in tracked public docs or shipped skill/rule files.
+- Self-governing files must be collapsed, not just appended to. When a file's own header forbids monotonic growth (for example `skills/write/references/write-zh.md`), enforce it: fold new specifics back into existing principles and delete re-indexes, rather than treating the header as decoration.
+- Local-only instruction overlays are not durable source of truth. If a rule must guide future contributors or packaged agents, put it in tracked public docs or shipped skill files.
 - Local review and health checks must account for modified, staged, and untracked files. New helpers, tests, references, and packaging allowlists are part of the review surface before they are committed.
 - Runtime install contracts are part of the source of truth for agent surfaces. Marketplace metadata, plugin manifests, generated mirrors, and package archives are not done until the installed path works in a clean environment.
 
@@ -131,7 +130,6 @@ Use this path for any new skill or meaningful behavior change:
 - Claude Desktop uses the release ZIP built by `scripts/package-skill.sh`.
 - `scripts/package-skill.sh` builds a public archive with exactly one generated root `SKILL.md`; nested `skills/*/SKILL.md` files are inlined for packaged installs.
 - Do not make packaged skills resolve scripts or references through personal home-directory caches or machine paths. Resolve relative to the installed fskill directory.
-- Rules under `rules/` are shared public behavior, not project-private memory.
 - Keep the complete unified license at the repository root and include it once at the root of packaged distributions. Credits supplement the preserved copyright and MIT permission text. Never replace upstream copyright holders with the fskill maintainer's name.
 
 ## Verification
@@ -149,7 +147,6 @@ Use this path for any new skill or meaningful behavior change:
 - Keep commits atomic. A commit touching more than ~20 files should split into packaging / docs / scripts / per-skill units, unless every file is the same codegen output from `make regenerate`.
 - Release tags use lowercase `v{version}`.
 - Rebuild packaged artifacts before publishing release assets. Run `make package` before publishing; CI should upload the ZIP on published releases.
-- The first release that ships `rules/clarity.md` also drops the Clarity main-only line (`# Clarity is available on main; it is not in the current release yet.`) and the `FSKILL_REF=main ` prefix on the clarity command in all seven READMEs, so they stop pointing installs at `main`.
 - Before saying an fskill release is ready or done, separate the evidence layers: source diff, CI, generated metadata, package contents, GitHub release assets, npm registry/dist-tag state, and installed-runtime smoke. Missing layers are explicit gaps, not implied passes.
 - After a GitHub release is published and assets are verified, add every positive release reaction with `gh api`: `+1`, `laugh`, `heart`, `hooray`, `rocket`, and `eyes`. Resolve the release id from the tag, POST each reaction to `repos/<owner>/<repo>/releases/<id>/reactions`, then re-read reactions to confirm them.
 - **Never add the `-1` or `confused` reactions**. Those are negative signals; adding them to one's own release reads as self-deprecation. Only the six positive reactions above.

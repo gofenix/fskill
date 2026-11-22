@@ -101,39 +101,6 @@ status_line_use_colors = true
 
 Codex 顯示剩餘額度，上方 Claude Code 狀態列顯示已用百分比（上游暫未提供 `five-hour-used` / `weekly-used`）。
 
-### 選用規則
-
-選用規則用於補充技能之外的長期習慣，寫入 Agent 的持久化指令後生效，只安裝技能預設不會開啟，按需複製執行即可（在對應 Agent 上把 `claude-code` 換成 `codex` 或 `antigravity-cli`）：
-
-```bash
-(
-  set -e
-  FSKILL_RULE_SCRIPT="$(mktemp -t fskill-rule.XXXXXX)"
-  trap 'rm -f "$FSKILL_RULE_SCRIPT"' EXIT
-  curl -fL https://github.com/gofenix/fskill/releases/latest/download/setup-rule.sh -o "$FSKILL_RULE_SCRIPT"
-  # 可以先檢查腳本內容：less "$FSKILL_RULE_SCRIPT"
-
-  # 英文寫作教練：Prompt 中有英文表達錯誤時，在結尾追加一條簡短的 😇 糾錯建議
-  bash "$FSKILL_RULE_SCRIPT" english claude-code
-
-  # 行為防錯守則：全域常駐約束（先看再改、不隨意擴大範圍、不主動輸出冗餘總結）
-  bash "$FSKILL_RULE_SCRIPT" anti-patterns claude-code
-
-  # 技能路由提示：think/hunt/check 可按任務自動進入，其餘顯式呼叫
-  bash "$FSKILL_RULE_SCRIPT" fskill-routing claude-code
-
-  # 日常清晰表達：術語統一、條件明確、保留不確定性
-  # Clarity 規則目前在 main 分支可用，尚未進入正式版
-  FSKILL_REF=main bash "$FSKILL_RULE_SCRIPT" clarity claude-code
-)
-```
-
-<div align="center">
-  <img src="https://raw.githubusercontent.com/gofenix/fskill/main/assets/english-coaching.png" width="1000" />
-</div>
-
-[Clarity](rules/clarity.md) 借鑑了 ASD-STE100 的清晰寫作原則，不會強加受控英文語法，也不會改變你的個人表達風格，重新執行指令即可更新，開一個新會話後生效。Codex 會在 `~/.codex/AGENTS.md` 寫入標記塊，Claude Code 與 Antigravity 則安裝為規則檔案，其他工具把規則複製進各自的自訂指令即可
-
 ## 為什麼做 fskill
 
 fskill 是 gofenix 自己的技能集，結合 [tw93/Waza](https://github.com/tw93/Waza) 的工具腳本與 [pstack](https://github.com/cursor/plugins/tree/main/pstack) 的原則化設計，保留 **8 個精簡工作流**（`think`、`hunt`、`check`、`ui`、`learn`、`write`、`handoff`、`health`），把核心工程原則直接內嵌進對應工作流，並搭配確定性檢查腳本。
@@ -145,13 +112,9 @@ fskill 是 gofenix 自己的技能集，結合 [tw93/Waza](https://github.com/tw
 ```bash
 npx skills remove gofenix/fskill -g
 rm -f ~/.claude/statusline.sh
-rm -f ~/.claude/rules/english.md
-rm -f ~/.claude/rules/anti-patterns.md
-rm -f ~/.claude/rules/fskill-routing.md
-rm -f ~/.claude/rules/clarity.md
 ```
 
-狀態列還需從 `~/.claude/settings.json` 刪掉 `statusLine` 條目，Claude Desktop 直接在 Customize > Skills 中刪除 fskill，裝過 Codex 規則的，從 `~/.codex/AGENTS.md` 刪掉對應的 fskill 標記塊，Antigravity 從 `~/.gemini/antigravity-cli/rules/` 刪除對應規則檔案，其他工具從自訂指令中移除即可，移除後開啟新會話生效。
+狀態列還需從 `~/.claude/settings.json` 刪掉 `statusLine` 條目，Claude Desktop 直接在 Customize > Skills 中刪除 fskill。
 
 ## 支持
 

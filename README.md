@@ -101,39 +101,6 @@ status_line_use_colors = true
 
 Codex shows remaining quota; the Claude Code statusline above shows used percentage (upstream does not yet expose `five-hour-used` / `weekly-used`).
 
-### Optional Rules
-
-Optional rules apply beyond skill invocations when installed into your agent's persistent instructions. Installing fskill skills alone does not enable them. Copy the ones you want (swap `claude-code` for `codex` or `antigravity-cli` on those agents):
-
-```bash
-(
-  set -e
-  FSKILL_RULE_SCRIPT="$(mktemp -t fskill-rule.XXXXXX)"
-  trap 'rm -f "$FSKILL_RULE_SCRIPT"' EXIT
-  curl -fL https://github.com/gofenix/fskill/releases/latest/download/setup-rule.sh -o "$FSKILL_RULE_SCRIPT"
-  # review it first: less "$FSKILL_RULE_SCRIPT"
-
-  # English coaching: appends a short 😇 correction when your prompt has an English mistake
-  bash "$FSKILL_RULE_SCRIPT" english claude-code
-
-  # Anti-patterns: always-on cross-skill guardrails (read before acting, no scope creep, no unsolicited summaries)
-  bash "$FSKILL_RULE_SCRIPT" anti-patterns claude-code
-
-  # Routing hint: think/hunt/check may auto-enter on matching tasks; explicit commands for the rest
-  bash "$FSKILL_RULE_SCRIPT" fskill-routing claude-code
-
-  # Clear everyday replies: consistent terms, explicit conditions, preserved uncertainty
-  # Clarity is available on main; it is not in the current release yet.
-  FSKILL_REF=main bash "$FSKILL_RULE_SCRIPT" clarity claude-code
-)
-```
-
-<div align="center">
-  <img src="https://raw.githubusercontent.com/gofenix/fskill/main/assets/english-coaching.png" width="1000" />
-</div>
-
-[Clarity](rules/clarity.md) uses clear-writing principles from ASD-STE100 without imposing controlled-English grammar or changing your voice. Re-run its command to update the installed rule, then start a new session. Codex installs a marked block in `~/.codex/AGENTS.md`; Claude Code and Antigravity install a rule file. For other tools, copy the rule into their persistent custom instructions.
-
 ## Why
 
 fskill is gofenix's skill set, built from [tw93/Waza](https://github.com/tw93/Waza)'s tooling and [pstack](https://github.com/cursor/plugins/tree/main/pstack)'s principle-first design. Instead of bloating contexts with textbook multi-file SOPs that frontier models already know, it keeps **8 lean workflows** (`think`, `hunt`, `check`, `ui`, `learn`, `write`, `handoff`, `health`) with concise engineering principles embedded by skill, plus deterministic scripts for checks models shouldn't guess.
@@ -145,13 +112,9 @@ Enter any skill with `/name` or `$name`. `think`, `hunt`, and `check` trigger on
 ```bash
 npx skills remove gofenix/fskill -g
 rm -f ~/.claude/statusline.sh
-rm -f ~/.claude/rules/english.md
-rm -f ~/.claude/rules/anti-patterns.md
-rm -f ~/.claude/rules/fskill-routing.md
-rm -f ~/.claude/rules/clarity.md
 ```
 
-For the statusline, also remove the `statusLine` entry from `~/.claude/settings.json`. For Claude Desktop, delete fskill from Customize > Skills. For Codex rule installs, remove the marked fskill blocks from `~/.codex/AGENTS.md`. For Antigravity, remove the selected rule file from `~/.gemini/antigravity-cli/rules/`. Remove copied rules from other tools' custom instructions. Start a new session after removing a rule.
+For the statusline, also remove the `statusLine` entry from `~/.claude/settings.json`. For Claude Desktop, delete fskill from Customize > Skills.
 
 ## Support
 

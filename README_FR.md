@@ -101,39 +101,6 @@ status_line_use_colors = true
 
 Codex affiche le quota restant ; la barre d'état Claude Code ci-dessus affiche le pourcentage utilisé (l'amont n'expose pas encore `five-hour-used` / `weekly-used`).
 
-### Règles optionnelles
-
-Les règles optionnelles s'appliquent au-delà des appels de compétences une fois installées dans les instructions persistantes de votre agent. Installer les compétences fskill ne suffit pas à les activer. Copiez celles qui vous intéressent (sur Codex ou Antigravity, remplacez `claude-code` par `codex` ou `antigravity-cli`) :
-
-```bash
-(
-  set -e
-  FSKILL_RULE_SCRIPT="$(mktemp -t fskill-rule.XXXXXX)"
-  trap 'rm -f "$FSKILL_RULE_SCRIPT"' EXIT
-  curl -fL https://github.com/gofenix/fskill/releases/latest/download/setup-rule.sh -o "$FSKILL_RULE_SCRIPT"
-  # à vérifier d'abord : less "$FSKILL_RULE_SCRIPT"
-
-  # Coaching d'anglais : ajoute une courte correction 😇 quand votre prompt contient une faute d'anglais
-  bash "$FSKILL_RULE_SCRIPT" english claude-code
-
-  # Anti-patterns : garde-fous permanents communs à toutes les compétences (lire avant d'agir, ne pas élargir le périmètre, pas de résumé non demandé)
-  bash "$FSKILL_RULE_SCRIPT" anti-patterns claude-code
-
-  # Indice de routage : think/hunt/check se lancent seuls sur une tâche qui les concerne, les autres sur appel explicite
-  bash "$FSKILL_RULE_SCRIPT" fskill-routing claude-code
-
-  # Réponses claires au quotidien : termes cohérents, conditions explicites, incertitude préservée
-  # Clarity est disponible sur main, mais pas encore dans la version publiée
-  FSKILL_REF=main bash "$FSKILL_RULE_SCRIPT" clarity claude-code
-)
-```
-
-<div align="center">
-  <img src="https://raw.githubusercontent.com/gofenix/fskill/main/assets/english-coaching.png" width="1000" />
-</div>
-
-[Clarity](rules/clarity.md) reprend les principes d'écriture claire d'ASD-STE100 sans imposer la grammaire de l'anglais contrôlé ni changer votre style. Relancez sa commande pour mettre à jour la règle installée, puis ouvrez une nouvelle session. Codex installe un bloc balisé dans `~/.codex/AGENTS.md` ; Claude Code et Antigravity installent un fichier de règle. Pour les autres outils, copiez la règle dans leurs instructions personnalisées persistantes.
-
 ## Pourquoi fskill
 
 fskill associe les scripts déterministes de [tw93/Waza](https://github.com/tw93/Waza) à l'approche par principes de [pstack](https://github.com/cursor/plugins/tree/main/pstack) : **8 workflows légers** (`think`, `hunt`, `check`, `ui`, `learn`, `write`, `handoff`, `health`) avec leurs principes intégrés directement par compétence, sans procédures redondantes.
@@ -145,13 +112,9 @@ Chaque compétence s'appelle par `/name` ou `$name` ; `think`, `hunt` et `check`
 ```bash
 npx skills remove gofenix/fskill -g
 rm -f ~/.claude/statusline.sh
-rm -f ~/.claude/rules/english.md
-rm -f ~/.claude/rules/anti-patterns.md
-rm -f ~/.claude/rules/fskill-routing.md
-rm -f ~/.claude/rules/clarity.md
 ```
 
-Pour la barre d'état, supprimez aussi l'entrée `statusLine` de `~/.claude/settings.json`. Pour Claude Desktop, supprimez fskill dans Customize > Skills. Pour les règles installées sur Codex, retirez les blocs fskill balisés de `~/.codex/AGENTS.md`. Pour Antigravity, supprimez le fichier de règle choisi dans `~/.gemini/antigravity-cli/rules/`. Retirez les règles copiées des instructions personnalisées des autres outils. Ouvrez une nouvelle session après avoir retiré une règle.
+Pour la barre d'état, supprimez aussi l'entrée `statusLine` de `~/.claude/settings.json`. Pour Claude Desktop, supprimez fskill dans Customize > Skills.
 
 ## Soutenir le projet
 

@@ -101,39 +101,6 @@ status_line_use_colors = true
 
 Codex는 남은 한도를, 위의 Claude Code 상태 표시줄은 사용한 비율을 표시합니다(업스트림에서 아직 `five-hour-used` / `weekly-used`를 제공하지 않음).
 
-### 선택적 규칙
-
-선택적 규칙은 에이전트의 영구 지침에 설치하면 스킬을 호출하지 않을 때도 적용됩니다. fskill 스킬만 설치해서는 활성화되지 않습니다. 필요한 규칙을 복사해 실행하세요(Codex나 Antigravity에서는 `claude-code`를 `codex` 또는 `antigravity-cli`로 바꾸세요):
-
-```bash
-(
-  set -e
-  FSKILL_RULE_SCRIPT="$(mktemp -t fskill-rule.XXXXXX)"
-  trap 'rm -f "$FSKILL_RULE_SCRIPT"' EXIT
-  curl -fL https://github.com/gofenix/fskill/releases/latest/download/setup-rule.sh -o "$FSKILL_RULE_SCRIPT"
-  # 실행 전에 내용을 먼저 확인하세요: less "$FSKILL_RULE_SCRIPT"
-
-  # 영어 코칭: 프롬프트에 영어 실수가 있으면 끝에 짧은 😇 교정을 덧붙임
-  bash "$FSKILL_RULE_SCRIPT" english claude-code
-
-  # 안티패턴: 모든 스킬에 항상 적용되는 가드레일 (먼저 읽고 행동, 범위 확장 금지, 요청하지 않은 요약 금지)
-  bash "$FSKILL_RULE_SCRIPT" anti-patterns claude-code
-
-  # 라우팅 힌트: think/hunt/check 는 맞는 작업이면 자동, 나머지는 명시적 호출로 시작한다는 규칙
-  bash "$FSKILL_RULE_SCRIPT" fskill-routing claude-code
-
-  # 명확한 일상 답변: 일관된 용어, 명시적인 조건, 불확실성 유지
-  # Clarity는 main 브랜치에서 사용할 수 있으며 아직 정식 릴리스에는 포함되지 않았습니다
-  FSKILL_REF=main bash "$FSKILL_RULE_SCRIPT" clarity claude-code
-)
-```
-
-<div align="center">
-  <img src="https://raw.githubusercontent.com/gofenix/fskill/main/assets/english-coaching.png" width="1000" />
-</div>
-
-[Clarity](rules/clarity.md)는 ASD-STE100의 명확한 글쓰기 원칙을 가져오지만, 통제 영어 문법을 강요하거나 문체를 바꾸지는 않습니다. 명령을 다시 실행하면 설치된 규칙이 업데이트되며, 그 뒤 새 세션을 시작하세요. Codex는 `~/.codex/AGENTS.md`에 표시된 블록을 추가하고, Claude Code와 Antigravity는 규칙 파일을 설치합니다. 다른 도구에서는 규칙을 해당 도구의 영구 사용자 지정 지침에 복사하세요.
-
 ## fskill를 만든 이유
 
 fskill은 gofenix 자신의 스킬 모음입니다. [tw93/Waza](https://github.com/tw93/Waza)의 결정론적 스크립트와 [pstack](https://github.com/cursor/plugins/tree/main/pstack)의 원칙 중심 설계를 결합해 **8개의 경량 워크플로우**(`think`, `hunt`, `check`, `ui`, `learn`, `write`, `handoff`, `health`) 안에 핵심 원칙을 직접 담았습니다.
@@ -145,13 +112,9 @@ fskill은 gofenix 자신의 스킬 모음입니다. [tw93/Waza](https://github.c
 ```bash
 npx skills remove gofenix/fskill -g
 rm -f ~/.claude/statusline.sh
-rm -f ~/.claude/rules/english.md
-rm -f ~/.claude/rules/anti-patterns.md
-rm -f ~/.claude/rules/fskill-routing.md
-rm -f ~/.claude/rules/clarity.md
 ```
 
-상태 표시줄을 설치했다면 `~/.claude/settings.json`에서 `statusLine` 항목도 삭제하세요. Claude Desktop에서는 Customize > Skills에서 fskill를 삭제하세요. Codex에 규칙을 설치했다면 `~/.codex/AGENTS.md`에서 fskill 표시 블록을 제거하세요. Antigravity에서는 `~/.gemini/antigravity-cli/rules/`에서 선택한 규칙 파일을 삭제하세요. 다른 도구에 복사한 규칙은 해당 도구의 사용자 지정 지침에서 제거하세요. 규칙을 제거한 뒤에는 새 세션을 시작하세요.
+상태 표시줄을 설치했다면 `~/.claude/settings.json`에서 `statusLine` 항목도 삭제하세요. Claude Desktop에서는 Customize > Skills에서 fskill를 삭제하세요.
 
 ## 후원 안내
 
