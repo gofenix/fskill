@@ -67,7 +67,11 @@ for forbidden in \
   scripts/packaging_filter.py \
   scripts/skill_checks.py \
   scripts/skill_frontmatter.py \
-  scripts/validate_package.py; do
+  scripts/validate_package.py \
+  rules/delegation-budget.md \
+  rules/durable-context.md \
+  rules/typescript-style.md \
+  rules/principles.md; do
   if grep -qx "$forbidden" "$tmpdir/manifest"; then
     echo "forbidden file leaked into package: $forbidden"; exit 1
   fi
@@ -83,7 +87,7 @@ if [[ "$root_skill" == *"SKILL: p-"* ]]; then
   echo "unexpected p-* skill section in root SKILL.md"; exit 1
 fi
 unzip -p "$tmpdir/fskill.zip" skills/f-mode/references/principles.md > "$tmpdir/fmode-principles.md"
-cmp "$ROOT/rules/principles.md" "$tmpdir/fmode-principles.md"
+cmp "$ROOT/skills/f-mode/references/principles.md" "$tmpdir/fmode-principles.md"
 if [[ "$root_skill" == *"skills/check/SKILL.md"* ]]; then
   echo "package root should not reference nested SKILL.md"; exit 1
 fi

@@ -20,7 +20,6 @@ status="$(cd "$repo" && git status --short --branch -uall)"
 
 skill="$ROOT/skills/check/SKILL.md"
 rules="$ROOT/rules/anti-patterns.md"
-durable_context="$ROOT/rules/durable-context.md"
 
 grep -q '## 工作区安全预检' "$skill"
 grep -q 'git status --short --branch -uall' "$skill"
@@ -54,8 +53,8 @@ for safe_pr_command in \
 done
 
 grep -q '把只读请求当作写入授权' "$rules"
-grep -q '## 记忆不授予权限' "$durable_context"
-grep -q '不得授予或扩大' "$durable_context"
+grep -q '不读原始对话且不授予任何修改或发布权限' "$skill"
+grep -q '当前 diff、公开文档、CI 与实测输出优先于旧记忆' "$skill"
 grep -q 'git status --short --branch -uall' "$rules"
 grep -q '读取 diff，基于证据报告问题' "$skill"
 grep -q '修改前按自动修复边界核对授权' "$skill"

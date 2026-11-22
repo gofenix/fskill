@@ -10,31 +10,6 @@ import pytest
 import build_metadata as bm
 
 
-def test_delegation_policy_copies_follow_source_and_only_linking_skills(tmp_path):
-    for name, body in (("worker", "Read references/delegation-budget.md"), ("reader", "Read sources")):
-        directory = tmp_path / "skills" / name
-        directory.mkdir(parents=True)
-        (directory / "SKILL.md").write_text(body)
-    source = tmp_path / "rules/delegation-budget.md"
-    source.parent.mkdir()
-    source.write_bytes(b"original policy\n")
-    assets = bm.collect_skill_shared_assets(tmp_path)
-    target = "skills/worker/references/delegation-budget.md"
-    assert assets[target] == b"original policy\n"
-    assert "skills/reader/references/delegation-budget.md" not in assets
-    source.write_bytes(b"updated policy\n")
-    assert bm.collect_skill_shared_assets(tmp_path)[target] == b"updated policy\n"
-    assert bm.shared_asset_source(target) == "rules/delegation-budget.md"
-
-
-def test_missing_delegation_policy_fails_instead_of_shipping_broken_reference(tmp_path):
-    directory = tmp_path / "skills/worker"
-    directory.mkdir(parents=True)
-    (directory / "SKILL.md").write_text("Read references/delegation-budget.md")
-    with pytest.raises(SystemExit, match="rules/delegation-budget.md does not exist"):
-        bm.collect_skill_shared_assets(tmp_path)
-
-
 def test_shared_assets_do_not_copy_root_license_into_skills(tmp_path):
     for name in ("read", "f-mode"):
         directory = tmp_path / "skills" / name
@@ -197,57 +172,6 @@ def test_collect_codex_plugin_tree_ignores_local_cache_files(tmp_path):
     assert "plugins/fskill/rules/fskill-routing.md" not in tree
     assert all("__pycache__" not in path for path in tree)
     assert all(not path.endswith((".pyc", ".DS_Store")) for path in tree)
-
-
-def test_collect_skill_shared_assets_copies_durable_context_when_linked(tmp_path):
-    rules_dir = tmp_path / "rules"
-    rules_dir.mkdir()
-    (rules_dir / "durable-context.md").write_text("preamble\n")
-    linked = tmp_path / "skills" / "check"
-    linked.mkdir(parents=True)
-    (linked / "SKILL.md").write_text(
-        "---\nname: x\n---\nSee [references/durable-context.md](references/durable-context.md).\n"
-    )
-    unlinked = tmp_path / "skills" / "read"
-    unlinked.mkdir(parents=True)
-    (unlinked / "SKILL.md").write_text("---\nname: x\n---\n")
-
-    tree = bm.collect_skill_shared_assets(tmp_path)
-
-    assert tree["skills/check/references/durable-context.md"] == b"preamble\n"
-    assert "skills/read/references/durable-context.md" not in tree
-
-
-def test_collect_skill_shared_assets_copies_typescript_style_when_linked(tmp_path):
-    rules_dir = tmp_path / "rules"
-    rules_dir.mkdir()
-    (rules_dir / "typescript-style.md").write_text("style\n")
-    linked = tmp_path / "skills" / "think"
-    linked.mkdir(parents=True)
-    (linked / "SKILL.md").write_text(
-        "---\nname: x\n---\nSee [references/typescript-style.md](references/typescript-style.md).\n"
-    )
-    unlinked = tmp_path / "skills" / "write"
-    unlinked.mkdir(parents=True)
-    (unlinked / "SKILL.md").write_text("---\nname: x\n---\n")
-
-    tree = bm.collect_skill_shared_assets(tmp_path)
-
-    target = "skills/think/references/typescript-style.md"
-    assert tree[target] == b"style\n"
-    assert "skills/write/references/typescript-style.md" not in tree
-    assert bm.shared_asset_source(target) == "rules/typescript-style.md"
-
-
-def test_collect_skill_shared_assets_fails_when_link_has_no_source(tmp_path):
-    skill_dir = tmp_path / "skills" / "check"
-    skill_dir.mkdir(parents=True)
-    (skill_dir / "SKILL.md").write_text(
-        "---\nname: x\n---\nSee [references/durable-context.md](references/durable-context.md).\n"
-    )
-
-    with pytest.raises(SystemExit):
-        bm.collect_skill_shared_assets(tmp_path)
 
 
 def test_build_agy_plugin_includes_version_and_logo():

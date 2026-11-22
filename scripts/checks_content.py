@@ -250,26 +250,21 @@ def check_personal_paths(skill_files: list[Path]):
 
 
 def check_durable_context(root: Path, skill_files: list[Path]):
-    """Durable context rules must stay portable and evidence-bound.
+    """Durable context boundaries must stay portable and evidence-bound.
 
-    `rules/durable-context.md` remains the shared optional rule source (checked
-    once for the "raw transcripts" guard). Each skill in DURABLE_CONTEXT_SKILLS
-    either states its current-state, no-raw-transcripts, and no-permission
-    boundaries inline, or links references/durable-context.md matching the rule.
+    Each skill in DURABLE_CONTEXT_SKILLS states its current-state, no-raw-transcripts,
+    and no-permission boundaries inline (or links references/durable-context.md when
+    an optional rules/durable-context.md file is present).
     """
     rules_path = root / "rules" / "durable-context.md"
-    if not rules_path.exists():
-        fail(
-            f"MISSING SHARED RULE: {rules_path}\n"
-            f"  Durable context preamble must live at rules/durable-context.md."
-        )
-    rules_text = rules_path.read_text().lower()
-    if not any(marker in rules_text for marker in ("raw transcripts", "不读取原始对话记录")):
-        fail(
-            f"SHARED RULE MAY OVERREAD: {rules_path}\n"
-            f"  rules/durable-context.md must forbid reading raw transcripts by default."
-        )
-    print("ok: rules/durable-context.md forbids raw transcripts")
+    if rules_path.exists():
+        rules_text = rules_path.read_text().lower()
+        if not any(marker in rules_text for marker in ("raw transcripts", "不读取原始对话记录")):
+            fail(
+                f"SHARED RULE MAY OVERREAD: {rules_path}\n"
+                f"  rules/durable-context.md must forbid reading raw transcripts by default."
+            )
+        print("ok: rules/durable-context.md forbids raw transcripts")
 
     for path in skill_files:
         skill = path.parent.name
@@ -279,11 +274,10 @@ def check_durable_context(root: Path, skill_files: list[Path]):
         text_lower = text.lower()
         if "references/durable-context.md" in text:
             copy_path = path.parent / "references" / "durable-context.md"
-            if not copy_path.exists() or copy_path.read_bytes() != rules_path.read_bytes():
+            if not rules_path.exists() or not copy_path.exists() or copy_path.read_bytes() != rules_path.read_bytes():
                 fail(
                     f"DURABLE CONTEXT COPY DRIFT: {copy_path.relative_to(root)}\n"
-                    f"  Must be a byte-exact generated copy of rules/durable-context.md. "
-                    f"Run scripts/build_metadata.py (no flags) to regenerate."
+                    f"  Linked references/durable-context.md requires matching rules/durable-context.md."
                 )
 
         english_bound = "current" in text_lower and "override" in text_lower

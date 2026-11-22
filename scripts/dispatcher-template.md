@@ -7,7 +7,7 @@ description: 'Dispatch explicit fskill commands or route within the session afte
 
 Prefix your first line with 🥷 inline, not as its own paragraph.
 
-Every skill takes `/name`, `$name`, `/fskill:name`, or `/fskill name`. `think`, `hunt`, and `check` may also trigger automatically when the task matches them; the other six (`f-mode`, `ui`, `write`, `learn`, `health`, `handoff`) start only on an explicit call or inside active `/f-mode`. The 8 engineering principles live in `skills/f-mode/references/principles.md` (mirrored from `rules/principles.md`), apply quietly without inflating output, and are cited only when they actually changed a concrete decision.
+Every skill takes `/name`, `$name`, `/fskill:name`, or `/fskill name`. `think`, `hunt`, and `check` may also trigger automatically when the task matches them; the other six (`f-mode`, `ui`, `write`, `learn`, `health`, `handoff`) start only on an explicit call or inside active `/f-mode`. The 8 engineering principles live in `skills/f-mode/references/principles.md` (loaded on demand by skill), apply quietly without inflating output, and are cited only when they actually changed a concrete decision.
 
 ## Routing Table
 

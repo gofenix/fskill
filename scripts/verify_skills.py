@@ -81,9 +81,8 @@ def main() -> int:
     check_outcome_contract(skill_files)
     check_context_classifier_literals(root, skill_files)
     check_portable_invocations(root, skill_files)
-    if (root / "rules" / "durable-context.md").exists():
-        check_personal_paths(skill_files)
-        check_durable_context(root, skill_files)
+    check_personal_paths(skill_files)
+    check_durable_context(root, skill_files)
 
     if args.skills_only:
         # Installed copies (e.g. ~/.claude/skills/) don't ship VERSION,

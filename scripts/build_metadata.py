@@ -14,18 +14,8 @@ Generated files:
                                         the only skill tree)
   - README.md                          installer URLs on latest release assets
   - package.json                       npm/Pi package metadata pinned to VERSION
-  - skills/*/references/durable-context.md
-                                        direct-install copies of the shared
-                                        durable-context preamble (only skills
-                                        whose SKILL.md links it)
-  - skills/*/references/typescript-style.md
-                                        direct-install copies of the TypeScript
-                                        style rule (only skills whose SKILL.md
-                                        links it)
-  - skills/*/references/principles.md
-                                        direct-install copies of the shared
-                                        engineering principles (only skills
-                                        whose SKILL.md links it)
+  - skills/f-mode/references/routing.md
+                                        standalone copy of skills/RESOLVER.md
   - skills/*/agents/openai.yaml        Codex invocation policy derived from each
                                         skill's disable-model-invocation field
   - scripts/setup-rule.sh              default FSKILL_REF pinned to VERSION
@@ -63,7 +53,7 @@ CLAUDE_MARKETPLACE_TOP = {
     "description": (
         "Personal skill collection for Claude Code, Codex, Antigravity, "
         "OpenCode, and Pi: 9 lean workflow skills with explicit /f-mode routing "
-        "and concise engineering principles. think, hunt, and check also trigger "
+        "and built-in engineering principles. think, hunt, and check also trigger "
         "on matching tasks; the remaining six stay explicit-only."
     ),
     "owner": {
@@ -73,7 +63,7 @@ CLAUDE_MARKETPLACE_TOP = {
 }
 
 BUNDLE_DESCRIPTION = (
-    "Installs the full fskill toolkit: 9 lean workflow skills plus shared "
+    "Installs the full fskill toolkit: 9 lean workflow skills with built-in "
     "engineering principles under the fskill namespace (/fskill:think, "
     "/fskill:check, /fskill:ui, etc.). For one skill on Claude Code v2.1.143 "
     "or newer, use /plugin install fskill-<name>@fskill."
@@ -91,19 +81,9 @@ AUTHOR = {
 }
 
 CODEX_DESCRIPTION = (
-    "Lean engineering workflow skills and concise engineering principles for Codex, "
-    "with explicit /f-mode session routing. Direct commands remain available."
+    "Lean engineering workflow skills with built-in engineering principles for Codex, "
+    "and explicit /f-mode session routing. Direct commands remain available."
 )
-# Shared durable-context preamble: source of truth in rules/, copied into each
-# referencing skill's references/ so direct installs resolve the link locally.
-DURABLE_CONTEXT_RULE = Path("rules/durable-context.md")
-DURABLE_CONTEXT_COPY = Path("references/durable-context.md")
-DELEGATION_BUDGET_RULE = Path("rules/delegation-budget.md")
-DELEGATION_BUDGET_COPY = Path("references/delegation-budget.md")
-TYPESCRIPT_STYLE_RULE = Path("rules/typescript-style.md")
-TYPESCRIPT_STYLE_COPY = Path("references/typescript-style.md")
-PRINCIPLES_RULE = Path("rules/principles.md")
-PRINCIPLES_COPY = Path("references/principles.md")
 
 
 def read_version(root: Path) -> str:
@@ -192,7 +172,7 @@ def build_codex_plugin(version: str) -> dict:
             "shortDescription": "Engineering workflow skills for Codex",
             "longDescription": (
                 "fskill packages 9 lean engineering workflow skills (session routing, planning, debugging, "
-                "review, UI, research, writing, handoff, and health) and shared engineering principles. "
+                "review, UI, research, writing, handoff, and health) with built-in engineering principles. "
                 "think, hunt, and check also trigger when the task fits; the remaining six require an explicit call."
             ),
             "developerName": "gofenix",
@@ -372,34 +352,8 @@ def bytes_diff(label: str, expected: bytes, actual: bytes) -> str:
 
 
 def collect_skill_shared_assets(root: Path) -> dict[str, bytes]:
-    """Per-skill copies of shared assets that direct installs need locally.
-
-    `npx skills add` copies only each skill directory, so every skill whose
-    SKILL.md links a shared durable-context, delegation-budget,
-    typescript-style, or principles rule carries a references/ copy of it.
-    """
+    """Per-skill copies of routing metadata that standalone installs need locally."""
     generated: dict[str, bytes] = {}
-    shared_rules = (
-        (DURABLE_CONTEXT_RULE, DURABLE_CONTEXT_COPY),
-        (DELEGATION_BUDGET_RULE, DELEGATION_BUDGET_COPY),
-        (TYPESCRIPT_STYLE_RULE, TYPESCRIPT_STYLE_COPY),
-        (PRINCIPLES_RULE, PRINCIPLES_COPY),
-    )
-    loaded_rules = {
-        copy_rel: (rule_rel, (root / rule_rel).read_bytes() if (root / rule_rel).exists() else None)
-        for rule_rel, copy_rel in shared_rules
-    }
-    for skill_file in sorted((root / "skills").glob("*/SKILL.md")):
-        skill_dir = skill_file.parent.relative_to(root)
-        skill_text = skill_file.read_text()
-        for copy_rel, (rule_rel, rule_bytes) in loaded_rules.items():
-            if copy_rel.as_posix() in skill_text:
-                if rule_bytes is None:
-                    raise SystemExit(
-                        f"ERROR: {skill_file} links {copy_rel} but "
-                        f"{rule_rel} does not exist"
-                    )
-                generated[(skill_dir / copy_rel).as_posix()] = rule_bytes
     for name in ("f-mode", "f-help"):
         entrypoint = root / f"skills/{name}/SKILL.md"
         if entrypoint.exists() and "references/routing.md" in entrypoint.read_text():
@@ -446,13 +400,7 @@ def shared_asset_source(rel: str) -> str:
         return "skills/RESOLVER.md"
     if rel.endswith("/agents/openai.yaml"):
         return "the skill's SKILL.md disable-model-invocation frontmatter"
-    if rel.endswith("/references/delegation-budget.md"):
-        return DELEGATION_BUDGET_RULE.as_posix()
-    if rel.endswith("/references/typescript-style.md"):
-        return TYPESCRIPT_STYLE_RULE.as_posix()
-    if rel.endswith("/references/principles.md"):
-        return PRINCIPLES_RULE.as_posix()
-    return DURABLE_CONTEXT_RULE.as_posix()
+    return "repository source metadata"
 
 
 def collect_codex_plugin_tree(

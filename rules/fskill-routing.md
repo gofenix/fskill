@@ -1,6 +1,6 @@
 # fskill 路由
 
-fskill 提供 9 个精简工作流技能，并可选配合 `rules/principles.md` 的 8 条 `pstack` 风格工程原则。每条都能用 `/name` 或 `$name` 调用；`think`、`hunt`、`check` 可按任务匹配选用，其余 6 条仅限显式调用或进入 `/f-mode` 后路由。`/f-mode` 默认关闭，输入 `/f-mode` 开启、`/f-mode off` 关闭，直接命令优先且不改开关，路由绝不扩大操作权限。
+fskill 提供 9 个精简工作流技能，并按技能内嵌 `pstack` 风格工程原则（不占额外全局上下文）。每条都能用 `/name` 或 `$name` 调用；`think`、`hunt`、`check` 可按任务匹配选用，其余 6 条仅限显式调用或进入 `/f-mode` 后路由。`/f-mode` 默认关闭，输入 `/f-mode` 开启、`/f-mode off` 关闭，直接命令优先且不改开关，路由绝不扩大操作权限。
 
 | skill | 使用场景 |
 |---|---|

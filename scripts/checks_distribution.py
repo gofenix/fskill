@@ -269,9 +269,7 @@ def check_rules_files_present(root: Path):
         "english.md",
         "chinese.md",
         "anti-patterns.md",
-        "durable-context.md",
-        "typescript-style.md",
-        "principles.md",
+        "clarity.md",
         "fskill-routing.md",
     ]
     for name in required:

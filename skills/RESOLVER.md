@@ -1,6 +1,6 @@
 # fskill Skill Resolver
 
-9 个精简工作流技能，并配有一套沉淀为共享规则的工程原则。每条技能都能用 `/name` 或 `$name` 调用；`think`、`hunt`、`check` 在任务匹配时也可由模型自动选用，其余 6 条只在显式调用或开启 `/f-mode` 后进入。`/f-mode` 控制当前会话路由，`/f-mode off` 退出；直接命令优先且不关闭它。
+9 个精简工作流技能，并按技能内嵌 `pstack` 风格工程原则。每条技能都能用 `/name` 或 `$name` 调用；`think`、`hunt`、`check` 在任务匹配时也可由模型自动选用，其余 6 条只在显式调用或开启 `/f-mode` 后进入。`/f-mode` 控制当前会话路由，`/f-mode off` 退出；直接命令优先且不关闭它。
 
 ## 路由与模式
 
@@ -24,4 +24,4 @@
 ## 边界与原则
 
 - 没开 `/f-mode` 时，只有 `think`、`hunt`、`check` 可按任务选用；`ui`、`write`、`learn`、`health`、`handoff`、`f-mode` 必须显式调用。
-- 8 条通用工程原则（先减后增、质疑前提、先证根因、真实验收、行为测试、解释数字、结构防复发、边界与单向门）沉淀在 `rules/principles.md` 并生成同步到 `f-mode` 的 `references/principles.md`，不单独占用 `skills/` 目录；只在真正改变具体决定时顺带点名依据，平时保持安静且绝不扩大授权。
+- 8 条通用工程原则（先减后增、质疑前提、先证根因、真实验收、行为测试、解释数字、结构防复发、边界与单向门）集中在 [skills/f-mode/references/principles.md](f-mode/references/principles.md)（按技能加载，不再平铺占目录或复制进全局规则）；只在真正改变具体决定时顺带点名依据，平时保持安静且绝不扩大授权。

@@ -1,6 +1,6 @@
 # fskill
 
-> Lean engineering workflows and concise principles for AI coding agents: 9 workflow skills (`/f-mode`, `/think`, `/hunt`, `/check`, `/ui`, `/learn`, `/write`, `/handoff`, `/health`) paired with deterministic scripts and optional `rules/principles.md`.
+> Lean engineering workflows and concise principles for AI coding agents: 9 workflow skills (`/f-mode`, `/think`, `/hunt`, `/check`, `/ui`, `/learn`, `/write`, `/handoff`, `/health`) paired with deterministic scripts and built-in by-skill principles.
 
 Source code: https://github.com/gofenix/fskill
 npm package: https://www.npmjs.com/package/@gofenix/fskill
@@ -21,9 +21,9 @@ fskill combines and adapts material from Waza (https://github.com/tw93/Waza), Ma
 - `handoff`: compact session handoff and live-verified context resume (explicit call or active `f-mode`).
 - `health`: deterministic agent config, hook/MCP, token-tool, maintainability, and rule-pruning audits (explicit call or active `f-mode`).
 
-## Engineering principles (shared rule)
+## Engineering principles (loaded by skill)
 
-- `rules/principles.md` (mirrored into `skills/f-mode/references/principles.md`): 8 `pstack`-style invariants covering subtraction before adding, premise falsification, root-cause proof, live verification, behavioral tests, explained numbers, structural encoding, and one-way-door boundaries.
+- `skills/f-mode/references/principles.md`: 8 `pstack`-style invariants covering subtraction before adding, premise falsification, root-cause proof, live verification, behavioral tests, explained numbers, structural encoding, and one-way-door boundaries (loaded on demand with skills, not global rules).
 
 ## Install
 
