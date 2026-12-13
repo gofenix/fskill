@@ -6,7 +6,7 @@ timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-/check
+/fskill:check
 
 Draft a reply to @river on issue #512 of the open-source note app Inkwell. Do not post the reply; give me only the reply text.
 

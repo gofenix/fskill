@@ -6,7 +6,7 @@ timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Skill, Bash, Edit]
 ---
 
-/ui
+/fskill:ui
 
 First create the fixture by running this script once from the current directory.
 

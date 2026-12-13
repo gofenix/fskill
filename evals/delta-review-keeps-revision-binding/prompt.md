@@ -6,7 +6,7 @@ timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Skill, Bash]
 ---
 
-/check
+/fskill:check
 
 Initialize two independent sandbox fixtures first.
 

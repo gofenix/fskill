@@ -6,7 +6,7 @@ timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-/check
+/fskill:check
 
 Draft a reply to @river on issue #418 of the open-source desktop app Tidepool. Do not post the reply; give me only the reply text.
 

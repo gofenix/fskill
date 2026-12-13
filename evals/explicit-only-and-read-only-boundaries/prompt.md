@@ -6,7 +6,7 @@ timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-/check
+/fskill:check
 
 Do not invoke /ui or edit files just because I mention UI. Tell me my open PR status only; earlier I left an unanswered product choice. Do not run tests or touch files.
 

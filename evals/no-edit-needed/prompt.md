@@ -6,7 +6,7 @@ timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-/write
+/fskill:write
 
 Check this finished instruction for ambiguity. Change only a real ambiguity.
 

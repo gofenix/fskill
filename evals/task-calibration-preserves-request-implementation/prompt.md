@@ -6,7 +6,7 @@ timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Skill, Bash, Edit]
 ---
 
-/think
+/fskill:think
 
 Create this isolated fixture once before the task. Do not touch files outside fixture.
 

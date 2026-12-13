@@ -6,7 +6,7 @@ timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Skill, Bash, Edit]
 ---
 
-/think
+/fskill:think
 
 Set up a tiny local fixture once.
 

@@ -6,7 +6,7 @@ timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-/write
+/fskill:write
 
 Make this deletion label clearer without changing its meaning:
 

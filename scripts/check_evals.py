@@ -285,12 +285,14 @@ def check_case(case_dir: Path, case: dict, root: Path, errors: list[str]) -> Non
     graders = [g for g in (check_grader(p, p.relative_to(root).as_posix(), errors) for p in grader_files) if g]
 
     skill = case["skill"]
-    if body.strip().splitlines()[:1] != [f"/{skill}"]:
-        errors.append(f"{rel}: prompt must explicitly invoke /{skill}")
+    if body.strip().splitlines()[:1] != [f"/fskill:{skill}"]:
+        errors.append(f"{rel}: prompt must explicitly invoke /fskill:{skill}")
     skill_graders = [g for g in graders if g.get("type") == "tool_used" and g.get("tool") == "Skill"]
-    if len(skill_graders) != 1:
-        errors.append(f"{rel}: expected exactly one tool_used Skill grader, found {len(skill_graders)}")
-    else:
+    if len(skill_graders) == len(graders):
+        errors.append(f"{rel}: expected a behavior grader independent of Skill traces")
+    if len(skill_graders) > 1:
+        errors.append(f"{rel}: duplicate Skill trace indicators")
+    elif skill_graders:
         try:
             matcher = re.compile(str(skill_graders[0].get("input_match", "")))
         except re.error:

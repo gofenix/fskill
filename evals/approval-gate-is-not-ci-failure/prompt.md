@@ -6,7 +6,7 @@ timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Skill]
 ---
 
-/check
+/fskill:check
 
 Read the status of three fixture PRs. The first has Code Review Gate completed as ACTION_REQUIRED and verified details saying owner approval is pending. The second has an unrelated check with ACTION_REQUIRED for a failed setup step. The third has the gate name but no readable details or approval state. Do not mutate any PR.
 

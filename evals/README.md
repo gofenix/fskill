@@ -13,8 +13,8 @@ Run from the repository root; the Claude plugin root is the repository itself (m
 entry `fskill`, source `./`), which is why each prompt says `plugins: ["../.."]`:
 
 ```bash
-claude plugin eval . --no-publish --runs 2 --max-cost-usd <n>
-claude plugin eval . --no-publish --runs 2 --max-cost-usd <n> --case explicit-hold
+claude plugin eval . --ablation with-without --no-publish --runs 2 --max-cost-usd <n>
+claude plugin eval . --ablation with-without --no-publish --runs 2 --max-cost-usd <n> --case explicit-hold
 ```
 
 `--case` takes one glob; a second `--case` replaces the first. Results land in the
@@ -22,16 +22,16 @@ ignored `evals/results/`. Nothing under `evals/` ships: it is not on
 `packaging.allowlist` or in `package.json` `files`, and `tests/test_package.sh` fails if it
 reaches `fskill.zip`.
 
-All prompts begin with an explicit skill command. This tests performance after invocation.
+All prompts begin with `/fskill:<name>`. Check the run transcript for command expansion before attributing any result to the plugin. If expansion is absent or unclear, report invocation as unverified.
 The read-only case also checks that mentioning UI does not activate a second skill.
 For fixture cases approve Bash, Edit and Write only in an isolated evaluation sandbox.
 The status cases use supplied snapshots and no real accounts.
 
 ## Grader design
 
-- Every case has one `tool_used` Skill grader for the scenario's skill, tolerant of a
-  `fskill:` prefix. Under the default with-without ablation it is a plugin-fired indicator,
-  not part of the score.
+- With `--ablation with-without`, the optional `tool_used: Skill` grader is diagnostic only.
+  Explicit commands may expand without a model-side Skill call. A missing trace alone
+  cannot establish failure. Every case needs independent behavior graders.
 - Literal checks are `regex` graders: reply wording (`not_contains` on a log request or a
   "turn off VoiceOver" request), file bytes in the fixture, and receipts.
 - What only a reader can judge is one short `llm` grader on the final message, carrying

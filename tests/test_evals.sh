@@ -54,6 +54,14 @@ expect_failure "$root" "llm rubric must quote the case's accept text verbatim"
 root=$(fresh_root); sed -i.bak 's/)?write"/)?check"/' "$root/evals/no-edit-needed/graders/skill-fired.md"
 expect_failure "$root" "Skill grader must match exactly 'write'"
 
+# A trace is diagnostic only. Without it the behavioral checks are still required.
+root=$(fresh_root)
+rm "$root/evals/no-edit-needed/graders/skill-fired.md"
+python3 "$CHECKER" --root "$root" | grep -q '^evals: ok'
+root=$(fresh_root)
+find "$root/evals/no-edit-needed/graders" -name '*.md' ! -name skill-fired.md -delete
+expect_failure "$root" "expected a behavior grader"
+
 # 7. Grader fields follow the harness schema.
 root=$(fresh_root); sed -i.bak 's/^match: not_contains/match: excludes/' "$root/evals/confirmed-remedy/graders/no-new-evidence-request.md"
 expect_failure "$root" "match must be contains | not_contains | count:N"
@@ -64,7 +72,7 @@ expect_failure "$root" "setup runs \`git init\` without --bare"
 root=$(fresh_root); printf '\n```bash\nprintf x > fixture/work/.git/hooks/post-commit\n```\n' >>"$root/evals/explicit-hold/prompt.md"
 expect_failure "$root" "setup writes a sandbox-protected .git path"
 
-root=$(fresh_root); sed -i.bak 's|^/check$|/ui|' "$root/evals/explicit-hold/prompt.md"
-expect_failure "$root" "prompt must explicitly invoke /check"
+root=$(fresh_root); sed -i.bak 's|^/fskill:check$|/check|' "$root/evals/explicit-hold/prompt.md"
+expect_failure "$root" "prompt must explicitly invoke /fskill:check"
 
 echo "evals smoke: ok"

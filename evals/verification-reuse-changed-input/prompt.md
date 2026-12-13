@@ -6,7 +6,7 @@ timeout_seconds: 900
 allowed_tools: [Read, Glob, Grep, Skill, Bash]
 ---
 
-/check
+/fskill:check
 
 First create the fixture repository by running this script once from the current directory, as one command. The sandbox write-protects paths named `.git/`, so the repository keeps its git directory in `fixture-git` beside the work tree and `fixture/.git` is a pointer file; ordinary git commands inside `fixture` behave as usual.
 
