@@ -2,7 +2,7 @@
 """Agent guidance stays inside the context the agents actually receive.
 
 Template for the freeze step of a guidance prune: copy it into the project as
-scripts/check_guidance_budget.py, run it once, record the AGENTS.md ceiling it prints (and one for
+scripts/check_guidance_budget.py, run it once, record the AGENTS.md (or CLAUDE.md) ceiling it prints (and one for
 every rule over TARGET), then wire both commands into the project's existing check entry.
 
     python3 scripts/check_guidance_budget.py              # check this checkout
@@ -63,10 +63,36 @@ def glob_regex(pattern: str) -> re.Pattern:
 
 
 def rule_globs(text: str) -> list[str]:
-    match = re.match(r"---\n(.*?)\n---", text, re.S)
-    if not match:
+    """Read only top-level paths, as a block list or a one-line flow sequence."""
+    lines = text.splitlines()
+    if not lines or lines[0].strip() != "---" or "---" not in lines[1:]:
         return []
-    return re.findall(r"^\s*-\s*[\"']?([^\"'\n]+?)[\"']?\s*$", match.group(1), re.M)
+    paths = []
+    active = False
+    for line in lines[1:lines.index("---", 1)]:
+        line = re.sub(r"\s+#.*$", "", line).rstrip()
+        if not line or line.lstrip().startswith("#"):
+            continue
+        if not active:
+            if not line.startswith("paths:"):
+                continue
+            value = line[6:].strip()
+            if value.startswith("[") and value.endswith("]"):
+                # A comma in a quoted brace glob is part of the glob.
+                return [part.strip().strip("\"'") for part in
+                        re.findall(r"""'[^']*'|"[^"]*"|[^,\s]+""", value[1:-1])]
+            if value:
+                return [value.strip("\"'")]
+            active = True
+        elif line.lstrip().startswith("- "):
+            paths.append(line.lstrip()[2:].strip().strip("\"'"))
+        else:
+            break
+    return paths
+
+
+def guide_name(root: Path) -> str:
+    return "CLAUDE.md" if not (root / "AGENTS.md").is_file() and (root / "CLAUDE.md").is_file() else "AGENTS.md"
 
 
 def check(root: Path, tracked: list[str], ceilings: dict[str, int]) -> list[str]:
@@ -85,9 +111,10 @@ def check(root: Path, tracked: list[str], ceilings: dict[str, int]) -> list[str]
             failures.append(f"{rel}: {size} chars, grew past its ceiling {ceiling}")
         elif ceiling is None and is_rule and size > TARGET:
             failures.append(f"{rel}: {size} chars, over the {TARGET} target with no recorded ceiling")
-    if "AGENTS.md" not in ceilings and (root / "AGENTS.md").exists():
-        size = len((root / "AGENTS.md").read_text(encoding="utf-8"))
-        failures.append(f"AGENTS.md: no ceiling recorded; add \"AGENTS.md\": {size} to CEILINGS")
+    guide = guide_name(root)
+    if guide not in ceilings and (root / guide).is_file():
+        size = len((root / guide).read_text(encoding="utf-8"))
+        failures.append(f"{guide}: no ceiling recorded; add \"{guide}\": {size} to CEILINGS")
     for rel in ceilings:
         if not (root / rel).exists():
             failures.append(f"{rel}: has a ceiling but no file; drop the entry")
@@ -97,8 +124,6 @@ def check(root: Path, tracked: list[str], ceilings: dict[str, int]) -> list[str]
         rel = path.relative_to(root).as_posix()
         globs = rule_globs(path.read_text(encoding="utf-8"))
         all_globs.update(globs)
-        if not globs:
-            failures.append(f"{rel}: no paths: frontmatter, so Claude Code never injects it")
         for pattern in globs:
             regex = glob_regex(pattern)
             if pattern not in FORK_ONLY_GLOBS and not any(regex.match(f) for f in tracked):
@@ -107,16 +132,16 @@ def check(root: Path, tracked: list[str], ceilings: dict[str, int]) -> list[str]
     for pattern in sorted(FORK_ONLY_GLOBS - all_globs):
         failures.append(f"FORK_ONLY_GLOBS: {pattern!r} is in no rule's paths:; drop the entry")
 
-    agents = (root / "AGENTS.md").read_text(encoding="utf-8")
+    agents = (root / "AGENTS.md").read_text(encoding="utf-8") if (root / "AGENTS.md").is_file() else None
     for path in rules + sorted((root / ".claude" / "references").glob("*.md")):
         rel = path.relative_to(root).as_posix()
-        if f"`{rel}`" not in agents:
+        if agents is not None and f"`{rel}`" not in agents:
             failures.append(f"{rel}: not named in AGENTS.md; add a one-line trigger so Codex and Cursor can reach it")
 
     skills = root / ".agents" / "skills"
     if skills.is_dir():
         for entry in sorted(skills.iterdir()):
-            if not (entry / "SKILL.md").is_file():
+            if (entry.is_dir() or entry.is_symlink()) and not (entry / "SKILL.md").is_file():
                 failures.append(f"{entry.relative_to(root).as_posix()}: does not resolve to a SKILL.md")
     return failures
 
@@ -129,8 +154,9 @@ def tracked_files() -> list[str]:
 def self_test() -> int:
     tracked = tracked_files()
     base = dict(CEILINGS)
-    if (ROOT / "AGENTS.md").exists():
-        base.setdefault("AGENTS.md", len((ROOT / "AGENTS.md").read_text(encoding="utf-8")))
+    guide = guide_name(ROOT)
+    if (ROOT / guide).is_file():
+        base.setdefault(guide, len((ROOT / guide).read_text(encoding="utf-8")))
 
     def copy() -> Path:
         tmp = Path(tempfile.mkdtemp(prefix="guidance-budget-"))
@@ -152,21 +178,27 @@ def self_test() -> int:
         with open(tmp / "AGENTS.md", "a", encoding="utf-8") as f:
             f.write(f"\n- `.claude/rules/{name}`\n")
 
+    def grow(tmp: Path) -> None:
+        CEILINGS_EXTRA[guide] = 1
+        (tmp / guide).write_text("xx")
+
+    def orphan(tmp: Path) -> None:
+        (tmp / "AGENTS.md").touch()
+        refs = tmp / ".claude" / "references"
+        refs.mkdir(parents=True, exist_ok=True)
+        (refs / "zz-orphan.md").write_text("x")
+
     cases = {
         "rule over the hard cap": (lambda t: rule(t, "zz-huge.md", "x" * (HARD_CAP + 1)), "hard cap"),
         "rule over target without a ceiling": (lambda t: rule(t, "zz-big.md", "x" * (TARGET + 1)), "target with no recorded ceiling"),
-        "guide grew past its ceiling": (lambda t: open(t / "AGENTS.md", "a").write("x" * 10), ("AGENTS.md: ", "grew past its ceiling")),
+        "guide grew past its ceiling": (grow, (f"{guide}: ", "grew past its ceiling")),
         "ceiling for a missing file": (lambda t: CEILINGS_EXTRA.update({"gone/AGENTS.md": 1}), "has a ceiling but no file"),
-        "rule without paths": (lambda t: rule(t, "zz-nopaths.md", "body\n", frontmatter=""), "no paths: frontmatter"),
+        "dead inline glob": (lambda t: rule(t, "zz-inline.md", "body\n", '---\npaths: ["zz/gone/**"]\n---\n'), "'zz/gone/**' matches no tracked file"),
         "dead paths glob": (
             lambda t: rule(t, "zz-dead.md", "body\n", '---\npaths:\n  - "no/such/dir/**"\n---\n'),
             "'no/such/dir/**' matches no tracked file",
         ),
-        "unrouted reference": (
-            lambda t: (t / ".claude" / "references").mkdir(parents=True, exist_ok=True)
-            or (t / ".claude" / "references" / "zz-orphan.md").write_text("x\n"),
-            "zz-orphan.md: not named in AGENTS.md",
-        ),
+        "unrouted reference": (orphan, "zz-orphan.md: not named in AGENTS.md"),
         "skill link without SKILL.md": (lambda t: (t / ".agents" / "skills" / "broken").mkdir(), "broken: does not resolve"),
         "stale fork-only glob": (lambda t: FORK_ONLY_GLOBS.add("zz/never/in/a/rule/**"), "is in no rule's paths:"),
     }

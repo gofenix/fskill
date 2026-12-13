@@ -77,3 +77,33 @@ def test_growth_dead_glob_and_unrouted_rule_fail(tmp_path):
     assert "grew past its ceiling" in result.stdout
     assert "paths glob 'gone/**' matches no tracked file" in result.stdout
     assert ".claude/rules/dead.md: not named in AGENTS.md" in result.stdout
+
+
+def test_unscoped_and_inline_rules_and_skill_noise(tmp_path):
+    repo = make_project(tmp_path)
+    set_ceiling(repo)
+    skills = repo / ".agents/skills"
+    skills.mkdir(parents=True)
+    (skills / ".DS_Store").touch()
+    rule = repo / ".claude/rules/source.md"
+    rule.write_text("---\ntags:\n  - nope/**\n---\nalways\n")
+    assert run(repo).returncode == 0
+    rule.write_text("""---
+paths: ["src/**/*.{py,js}", 'missing/**']
+tags:
+ - nope/**
+---
+body""")
+    result = run(repo)
+    assert result.returncode == 1
+    assert "'missing/**' matches no tracked file" in result.stdout
+    assert "nope" not in result.stdout and "src/" not in result.stdout
+
+
+def test_claude_only_project(tmp_path):
+    repo = make_project(tmp_path)
+    (repo / "AGENTS.md").rename(repo / "CLAUDE.md")
+    result = run(repo)
+    assert 'add "CLAUDE.md":' in result.stdout
+    result = run(repo, "--self-test")
+    assert result.returncode == 0, result.stdout + result.stderr

@@ -31,4 +31,4 @@ dispatch_intent: "用确定性脚本审计 Agent 配置与可维护性、排查�
 4. 检查 `=== TOKEN TOOLS ===` 区块：`rtk` 或 `codegraph` 缺失或不在 `PATH` 为 `P2`；`codegraph_index: missing` 为 `P2`、`stale` 为 `P3`、`unavailable` 写覆盖缺口；体检只报告，不擅自安装或 `init`/`sync`，不写节省百分比。
 5. **规则瘦身**：用户要求瘦身规则、`AGENTS.md` 或 skill 时，先用 `instructions` 范围采集，并读取 [规则瘦身](references/prune.md)；**台账确认前只报告不修改**，搬运或压缩后跑 `python3 "$HEALTH_DIR/scripts/check_moved_lines.py"` 核对不丢约束。
 
-`$HEALTH_DIR/scripts/` 随附确定性脚本清单：`check-agent-context.sh`、`check-doc-refs.sh`、`check-maintainability.sh`、`check-verifier-output.sh`、`check-token-tools.sh`、`block-pipe-to-shell.py`、`check_moved_lines.py`、`wizard-template.sh` / `wizard_config.py`。
+`$HEALTH_DIR/scripts/` 随附确定性脚本清单：`check-agent-context.sh`、`check-doc-refs.sh`、`check-maintainability.sh`、`check-verifier-output.sh`、`check-token-tools.sh`、`block-pipe-to-shell.py`、`check_moved_lines.py`、`guidance_budget.py`、`guidance_probe.py`、`wizard-template.sh` / `wizard_config.py`。

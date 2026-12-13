@@ -114,3 +114,57 @@ def test_external_symlink_is_not_guidance_evidence(tmp_path):
     result = run(probes, env, "--dry-run")
     assert result.returncode == 1, result.stdout
     assert "dropped by the prune" in result.stdout
+
+
+def test_cli_failures_are_not_a_passing_comparison(tmp_path):
+    _, probes, env = setup(tmp_path)
+    cli = Path(env["GUIDANCE_PROBE_CLAUDE"])
+    for body in ('echo error; exit 2', """echo '{"result":"bad judge"}'""",
+                 """echo '{"result":"auth failed","is_error":true}'"""):
+        cli.write_text("#!/bin/sh\n" + body + "\n")
+        result = run(probes, env)
+        assert result.returncode and "ERRORS: 2" in result.stdout, result.stdout
+    cli.unlink()
+    result = run(probes, env)
+    assert result.returncode and "Traceback" not in result.stderr
+
+
+def test_judge_usage_is_counted_and_sessions_are_isolated(tmp_path):
+    _, probes, env = setup(tmp_path)
+    cli = Path(env["GUIDANCE_PROBE_CLAUDE"])
+    cli.write_text(FAKE_CLAUDE.replace("prompt = ", """
+assert "--restricted" in sys.argv and "--strict-mcp-config" in sys.argv
+assert json.loads(sys.argv[sys.argv.index("--settings") + 1])["disableAllHooks"]
+prompt = """).replace('{"result": json.dumps', '{"usage":{"input_tokens":32},"total_cost_usd":0.04,"result": json.dumps'))
+    result = run(probes, env)
+    assert result.returncode == 0 and result.stdout.count("$0.05, 132 input tokens") == 2, result.stdout
+
+
+def test_executable_in_repo_rejected_from_env_and_path(tmp_path):
+    repo, probes, env = setup(tmp_path)
+    cli = Path(env["GUIDANCE_PROBE_CLAUDE"])
+    cli.rename(repo / "claude")
+    cli.symlink_to(repo / "claude")
+    result = run(probes, env)
+    assert result.returncode and "inside audited project" in result.stderr
+    del env["GUIDANCE_PROBE_CLAUDE"]
+    env["PATH"] = str(repo) + os.pathsep + env["PATH"]
+    result = run(probes, env)
+    assert result.returncode and "inside audited project" in result.stderr
+
+
+def test_same_name_repos_and_claude_guidance(tmp_path):
+    cases = []
+    for root in (tmp_path / "a", tmp_path / "b"):
+        repo, probes, env = setup(root)
+        (repo / ".claude/rules/admin.md").rename(repo / "policy.txt")
+        (repo / "CLAUDE.md").symlink_to("policy.txt")
+        git(repo, "add", ".")
+        git(repo, "commit", "-qm", "claude")
+        cases.extend(json.loads(probes.read_text()))
+    probes.write_text(json.dumps(cases))
+    result = run(probes, env, "--dry-run")
+    assert result.returncode == 0, result.stderr + result.stdout
+    (repo / "CLAUDE.md").unlink()
+    (repo / "CLAUDE.md").symlink_to(tmp_path / "a/site/policy.txt")
+    assert run(probes, env, "--dry-run").returncode == 1
