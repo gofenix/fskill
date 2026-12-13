@@ -5,7 +5,7 @@ set -euo pipefail
 CLAUDE_DIR="$HOME/.claude"
 DEST="$CLAUDE_DIR/statusline.sh"
 SETTINGS_FILE="$CLAUDE_DIR/settings.json"
-FSKILL_REF="${FSKILL_REF:-v3.39.0}"
+FSKILL_REF="${FSKILL_REF:-v4.0.0}"
 
 case "$FSKILL_REF" in
   main|v[0-9]*.[0-9]*.[0-9]*) ;;

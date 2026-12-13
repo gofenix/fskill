@@ -1,6 +1,6 @@
 {
   "name": "fskill",
-  "version": "3.39.0",
+  "version": "4.0.0",
   "description": "Eight lean engineering workflow skills with built-in principles for Codex. All 8 skills require explicit invocation.",
   "author": {
     "name": "gofenix",
