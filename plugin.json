@@ -2,6 +2,6 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "fskill",
   "version": "3.39.0",
-  "description": "Eight lean engineering workflow skills with built-in principles for Antigravity CLI. think, hunt, and check auto-trigger when tasks match; five stay explicit-only.",
+  "description": "Eight lean engineering workflow skills with built-in principles for Antigravity CLI. All 8 skills require explicit invocation.",
   "logo": "assets/logo.svg"
 }

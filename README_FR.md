@@ -14,7 +14,7 @@
 
 ## Compétences (Skills)
 
-fskill réunit **8 workflows épurés** intégrant directement les principes d'ingénierie `pstack` et des scripts déterministes. Chaque compétence s'appelle via `/name` ou `$name` ; `think`, `hunt` et `check` se déclenchent aussi selon la tâche, tandis que les cinq autres restent sur appel explicite. Inspiré de [Waza](https://github.com/tw93/Waza), [Matt Pocock skills](https://github.com/mattpocock/skills) et [pstack](https://github.com/cursor/plugins/tree/main/pstack).
+fskill réunit **8 workflows épurés** intégrant directement les principes d'ingénierie `pstack` et des scripts déterministes. Chaque compétence s'appelle via `/name` ou `$name` ; les huit nécessitent un appel explicite. Inspiré de [Waza](https://github.com/tw93/Waza), [Matt Pocock skills](https://github.com/mattpocock/skills) et [pstack](https://github.com/cursor/plugins/tree/main/pstack).
 
 | Compétence | Groupe | Ce qu'elle fait |
 | :--- | :--- | :--- |
@@ -105,7 +105,7 @@ Codex affiche le quota restant ; la barre d'état Claude Code ci-dessus affiche 
 
 fskill associe les scripts déterministes de [tw93/Waza](https://github.com/tw93/Waza) à l'approche par principes de [pstack](https://github.com/cursor/plugins/tree/main/pstack) : **8 workflows légers** (`think`, `hunt`, `check`, `ui`, `learn`, `write`, `handoff`, `health`) avec leurs principes intégrés directement par compétence, sans procédures redondantes.
 
-Chaque compétence s'appelle par `/name` ou `$name` ; `think`, `hunt` et `check` se lancent aussi d'eux-mêmes quand la tâche correspond, les cinq autres seulement sur appel explicite.
+Chaque compétence s'appelle par `/name` ou `$name` ; les huit nécessitent un appel explicite.
 
 ## Désinstallation
 

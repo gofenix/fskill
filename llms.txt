@@ -1,6 +1,6 @@
 # fskill
 
-> Lean engineering workflows for AI coding agents: 8 self-contained workflow skills (`/think`, `/hunt`, `/check`, `/ui`, `/learn`, `/write`, `/handoff`, `/health`) with embedded `pstack`-style principles and deterministic scripts.
+> Lean engineering workflows for AI coding agents: 8 self-contained workflow skills (`/think`, `/hunt`, `/check`, `/ui`, `/learn`, `/write`, `/handoff`, `/health`) with embedded `pstack`-style principles and deterministic scripts. All eight skills require explicit invocation.
 
 Source code: https://github.com/gofenix/fskill
 npm package: https://www.npmjs.com/package/@gofenix/fskill
@@ -11,14 +11,14 @@ fskill combines and adapts material from Waza (https://github.com/tw93/Waza), Ma
 
 ## Workflow skills (8)
 
-- `think`: pre-implementation planning, value judgments, scope triage, `grill me` pressure testing, and subtraction/type-structure invariants.
+- `think`: pre-implementation planning, value judgments, scope triage, prompt reframing/sharpening, `grill me` pressure testing, and subtraction/type-structure invariants.
 - `hunt`: root-cause debugging with runtime proof, red-to-green behavioral checks, and single-hypothesis metric optimization with baseline/workload reporting.
 - `check`: evidence-backed diff/PR/release review, release readiness judgment, project audit signals, incident replay, and live verification.
-- `ui`: distinctive, non-slop frontend UI design, motion, and real-render verification (explicit call only).
-- `learn`: URL/PDF fetching (`fetch.sh`, Feishu, Weixin) and primary-source research synthesis (explicit call only).
-- `write`: Chinese/English prose de-AI polishing, release notes, and localization (explicit call only).
-- `handoff`: compact session handoff and live-verified context resume (explicit call only).
-- `health`: deterministic agent config, hook/MCP, token-tool, maintainability, and rule-pruning audits (explicit call only).
+- `ui`: distinctive, non-slop frontend UI design, motion, and real-render verification.
+- `learn`: URL/PDF fetching (`fetch.sh`, Feishu, Weixin) and primary-source research synthesis.
+- `write`: Chinese/English prose de-AI polishing, release notes, and localization.
+- `handoff`: compact session handoff and live-verified context resume.
+- `health`: deterministic agent config, hook/MCP, token-tool, maintainability, and rule-pruning audits.
 
 ## Install
 

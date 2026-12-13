@@ -14,7 +14,7 @@
 
 ## Skills
 
-fskill bündelt **8 schlanke Workflow-Skills** mit direkt eingebetteten `pstack`-Prinzipien und deterministischen Skripten. Jeder Skill startet per `/name` oder `$name`; `think`, `hunt` und `check` greifen bei passender Aufgabe automatisch, die übrigen fünf nur nach ausdrücklichem Aufruf. Abgeleitet aus [Waza](https://github.com/tw93/Waza), [Matt Pocock skills](https://github.com/mattpocock/skills) und [pstack](https://github.com/cursor/plugins/tree/main/pstack).
+fskill bündelt **8 schlanke Workflow-Skills** mit direkt eingebetteten `pstack`-Prinzipien und deterministischen Skripten. Jeder Skill startet per `/name` oder `$name`; alle acht erfordern einen ausdrücklichen Aufruf. Abgeleitet aus [Waza](https://github.com/tw93/Waza), [Matt Pocock skills](https://github.com/mattpocock/skills) und [pstack](https://github.com/cursor/plugins/tree/main/pstack).
 
 | Skill | Gruppe | Was er tut |
 | :--- | :--- | :--- |
@@ -105,7 +105,7 @@ Codex zeigt das verbleibende Kontingent, die Claude-Code-Statusleiste oben den v
 
 fskill verbindet [tw93/Waza](https://github.com/tw93/Waza)-Skripte mit dem prinzipienorientierten Aufbau von [pstack](https://github.com/cursor/plugins/tree/main/pstack): **8 schlanke Workflows** (`think`, `hunt`, `check`, `ui`, `learn`, `write`, `handoff`, `health`) mit direkt eingebetteten Prinzipien statt Handbuch-Ballast.
 
-Jeder Skill ist über `/name` oder `$name` aufrufbar; `think`, `hunt` und `check` starten auch von selbst, die übrigen fünf nur ausdrücklich.
+Jeder Skill ist über `/name` oder `$name` aufrufbar; alle acht erfordern einen ausdrücklichen Aufruf.
 
 ## Deinstallation
 

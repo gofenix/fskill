@@ -50,8 +50,7 @@ CLAUDE_MARKETPLACE_TOP = {
     "description": (
         "Personal skill collection for Claude Code, Codex, Antigravity, "
         "OpenCode, and Pi: 8 lean workflow skills with built-in engineering "
-        "principles. think, hunt, and check trigger on matching tasks; ui, "
-        "learn, write, handoff, and health stay explicit-only."
+        "principles. All 8 skills require explicit invocation."
     ),
     "owner": {
         "name": "gofenix",
@@ -79,7 +78,7 @@ AUTHOR = {
 
 CODEX_DESCRIPTION = (
     "Eight lean engineering workflow skills with built-in principles for Codex. "
-    "think, hunt, and check auto-trigger when tasks match; five stay explicit-only."
+    "All 8 skills require explicit invocation."
 )
 
 
@@ -170,7 +169,7 @@ def build_codex_plugin(version: str) -> dict:
             "longDescription": (
                 "fskill packages 8 lean engineering workflow skills (planning, debugging, "
                 "review, UI, research, writing, handoff, and health) with built-in engineering principles. "
-                "think, hunt, and check also trigger when the task fits; the remaining five require an explicit call."
+                "All 8 skills require explicit invocation."
             ),
             "developerName": "gofenix",
             "category": CODEX_CATEGORY,

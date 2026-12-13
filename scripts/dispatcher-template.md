@@ -1,13 +1,13 @@
 ---
 name: fskill
-description: 'Dispatch explicit fskill commands or select matching auto skills (`think`, `hunt`, `check`). Direct commands stay available; never auto-chain or expand permissions.'
+description: 'Dispatch explicit fskill commands. Direct commands stay available; never auto-chain or expand permissions.'
 ---
 
 # fskill: Lean Engineering Skills Dispatcher
 
 Prefix your first line with 🥷 inline, not as its own paragraph.
 
-Every skill takes `/name`, `$name`, `/fskill:name`, or `/fskill name`. `think`, `hunt`, and `check` may also trigger automatically when the task matches them; the other five (`ui`, `write`, `learn`, `health`, `handoff`) start only on an explicit call. Engineering principles are embedded directly inside the workflows where they apply, keeping context lean and never expanding action permissions.
+Every skill takes `/name`, `$name`, `/fskill:name`, or `/fskill name`. All eight require an explicit call. Engineering principles are embedded directly inside the workflows where they apply, keeping context lean and never expanding action permissions.
 
 ## Routing Table
 
@@ -16,8 +16,8 @@ Every skill takes `/name`, `$name`, `/fskill:name`, or `/fskill name`. `think`, 
 
 ## How This Works
 
-1. `think`, `hunt`, and `check` may auto-select on matching tasks; explain in one brief sentence before acting implicitly.
-2. `ui`, `write`, `learn`, `health`, and `handoff` require an explicit invocation; follow-ups on the same task continue in that skill.
+1. Never auto-select a skill.
+2. Explicit commands start a workflow; follow-ups on the same task continue in that skill.
 3. Disambiguation:
    - Done/PR diff/release readiness -> `/check`; runtime error or broken metric -> `/hunt`; unsettled design or scope -> `/think`.
    - Visual polish/UI build -> `/ui`; render regression -> `/hunt`.

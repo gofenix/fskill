@@ -14,7 +14,7 @@
 
 ## スキル一覧
 
-fskill は **8 つのスリムなワークフロー + 決定論的スクリプト** で構成され、`pstack` 風のエンジニアリング原則は各ワークフローへ直接組み込まれています。各スキルは `/name` または `$name` で開始し、`think`・`hunt`・`check` はタスクに応じて自動選択されます（残り 5 つは明示呼び出し専用）。[Waza](https://github.com/tw93/Waza)、[Matt Pocock skills](https://github.com/mattpocock/skills)、[pstack](https://github.com/cursor/plugins/tree/main/pstack) を基にしています。
+fskill は **8 つのスリムなワークフロー + 決定論的スクリプト** で構成され、`pstack` 風のエンジニアリング原則は各ワークフローへ直接組み込まれています。各スキルは `/name` または `$name` で開始し、全 8 スキルとも明示的な呼び出しが必要です。[Waza](https://github.com/tw93/Waza)、[Matt Pocock skills](https://github.com/mattpocock/skills)、[pstack](https://github.com/cursor/plugins/tree/main/pstack) を基にしています。
 
 | スキル | グループ | 役割 |
 | :--- | :--- | :--- |
@@ -105,7 +105,7 @@ Codex は残りの枠を、上の Claude Code ステータスラインは使用�
 
 fskill は gofenix 自身のスキル集です。[tw93/Waza](https://github.com/tw93/Waza) の決定論的スクリプトと [pstack](https://github.com/cursor/plugins/tree/main/pstack) の原則重視設計を合わせ、**8 つの軽量ワークフロー**（`think`・`hunt`・`check`・`ui`・`learn`・`write`・`handoff`・`health`）に必要な原則をそのまま組み込んでいます。
 
-各スキルは `/name` または `$name` で呼び出せます。`think`・`hunt`・`check` はタスクが合えば自動でも始まり、残り 5 つは明示的な呼び出し専用です。
+各スキルは `/name` または `$name` で呼び出せます。全 8 スキルとも明示的な呼び出しが必要です。
 
 ## アンインストール
 

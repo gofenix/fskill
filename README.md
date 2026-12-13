@@ -14,7 +14,7 @@
 
 ## Skills
 
-fskill keeps **8 lean workflow skills** with `pstack`-style engineering principles built directly into the workflows, plus deterministic helper scripts. Start any workflow with `/name` or `$name`. `think`, `hunt`, and `check` also activate automatically when the task calls for them; the other five stay explicit-only. Refined from [tw93/Waza](https://github.com/tw93/Waza), [Matt Pocock skills](https://github.com/mattpocock/skills), and [pstack](https://github.com/cursor/plugins/tree/main/pstack).
+fskill keeps **8 lean workflow skills** with `pstack`-style engineering principles built directly into the workflows, plus deterministic helper scripts. Start any workflow with `/name` or `$name`. All eight require explicit invocation. Refined from [tw93/Waza](https://github.com/tw93/Waza), [Matt Pocock skills](https://github.com/mattpocock/skills), and [pstack](https://github.com/cursor/plugins/tree/main/pstack).
 
 | Skill | When | What it does |
 | :--- | :--- | :--- |
@@ -105,7 +105,7 @@ Codex shows remaining quota; the Claude Code statusline above shows used percent
 
 fskill is gofenix's skill set, built from [tw93/Waza](https://github.com/tw93/Waza)'s tooling and [pstack](https://github.com/cursor/plugins/tree/main/pstack)'s principle-first design. Instead of bloating contexts with textbook multi-file SOPs that frontier models already know, it keeps **8 lean workflows** (`think`, `hunt`, `check`, `ui`, `learn`, `write`, `handoff`, `health`) with concise engineering principles embedded by skill, plus deterministic scripts for checks models shouldn't guess.
 
-Enter any skill with `/name` or `$name`. `think`, `hunt`, and `check` trigger on matching tasks; the other five wait for an explicit call.
+Enter any skill with `/name` or `$name`. All eight require explicit invocation.
 
 ## Uninstall
 

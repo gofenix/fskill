@@ -14,7 +14,7 @@
 
 ## 스킬 목록
 
-fskill은 **8개의 슬림 워크플로우 + 결정론적 스크립트**로 구성되며, `pstack` 스타일 엔지니어링 원칙을 각 워크플로우 안에 직접 녹여 두었습니다. 개별 스킬은 `/name` 또는 `$name`으로 호출하며 `think`, `hunt`, `check`는 작업이 맞으면 자동으로 동작하고, 나머지 5개는 명시적 호출 전용입니다. [Waza](https://github.com/tw93/Waza), [Matt Pocock skills](https://github.com/mattpocock/skills), [pstack](https://github.com/cursor/plugins/tree/main/pstack)을 바탕으로 재구성했습니다.
+fskill은 **8개의 슬림 워크플로우 + 결정론적 스크립트**로 구성되며, `pstack` 스타일 엔지니어링 원칙을 각 워크플로우 안에 직접 녹여 두었습니다. 개별 스킬은 `/name` 또는 `$name`으로 호출하며 8개 모두 명시적 호출이 필요합니다. [Waza](https://github.com/tw93/Waza), [Matt Pocock skills](https://github.com/mattpocock/skills), [pstack](https://github.com/cursor/plugins/tree/main/pstack)을 바탕으로 재구성했습니다.
 
 | 스킬 | 묶음 | 역할 |
 | :--- | :--- | :--- |
@@ -105,7 +105,7 @@ Codex는 남은 한도를, 위의 Claude Code 상태 표시줄은 사용한 비�
 
 fskill은 gofenix 자신의 스킬 모음입니다. [tw93/Waza](https://github.com/tw93/Waza)의 결정론적 스크립트와 [pstack](https://github.com/cursor/plugins/tree/main/pstack)의 원칙 중심 설계를 결합해 **8개의 경량 워크플로우**(`think`, `hunt`, `check`, `ui`, `learn`, `write`, `handoff`, `health`) 안에 핵심 원칙을 직접 담았습니다.
 
-각 스킬은 `/name` 또는 `$name`으로 호출합니다. `think`, `hunt`, `check`는 작업에 맞으면 자동으로 시작되고, 나머지 5개는 명시적 호출 전용입니다.
+각 스킬은 `/name` 또는 `$name`으로 호출합니다. 8개 모두 명시적 호출이 필요합니다.
 
 ## 삭제 방법
 

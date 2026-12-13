@@ -14,7 +14,7 @@
 
 ## 技能
 
-fskill 保留 **8 个按技能按需加载的精简工作流 + 确定性脚本**，把 `pstack` 风格工程原则直接融进对应工作流。单条技能通过 `/name` 或 `$name` 进入；`think`、`hunt`、`check` 在任务本身匹配时也可自动生效，其余 5 条仅限显式调用。基于 [Waza](https://github.com/tw93/Waza)，并融合 [Matt Pocock skills](https://github.com/mattpocock/skills) 与 [pstack](https://github.com/cursor/plugins/tree/main/pstack) 的原则化设计；完整来源见下方许可证。
+fskill 保留 **8 个按技能按需加载的精简工作流 + 确定性脚本**，把 `pstack` 风格工程原则直接融进对应工作流。单条技能通过 `/name` 或 `$name` 进入；全部 8 条均须显式调用。基于 [Waza](https://github.com/tw93/Waza)，并融合 [Matt Pocock skills](https://github.com/mattpocock/skills) 与 [pstack](https://github.com/cursor/plugins/tree/main/pstack) 的原则化设计；完整来源见下方许可证。
 
 | 技能 | 分组 | 它做什么 |
 | :--- | :--- | :--- |
@@ -105,7 +105,7 @@ Codex 显示剩余额度，上方 Claude Code 状态栏显示已用百分比（�
 
 fskill 是 gofenix 自己的技能集。结合 [tw93/Waza](https://github.com/tw93/Waza) 的脚本与 [pstack](https://github.com/cursor/plugins/tree/main/pstack) 的原则化思路，砍掉已被现代前沿模型内化的重型 SOP，保留 **8 个精简工作流**（`think`、`hunt`、`check`、`ui`、`learn`、`write`、`handoff`、`health`），把核心工程原则直接按技能内嵌并搭配确定性检查脚本。
 
-每条技能都能用 `/name` 或 `$name` 调用；`think`、`hunt`、`check` 也会按任务匹配自动生效，其余 5 条仅限显式调用。
+每条技能都能用 `/name` 或 `$name` 调用；全部 8 条均须显式调用。
 
 ## 卸载
 

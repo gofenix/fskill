@@ -14,7 +14,7 @@
 
 ## 技能
 
-fskill 保留 **8 個依技能按需載入的精簡工作流 + 確定性腳本**，把 `pstack` 風格工程原則直接融入對應工作流。單條技能透過 `/name` 或 `$name` 進入；`think`、`hunt`、`check` 在任務本身符合時也會自動啟用，其餘 5 條僅在顯式呼叫時執行。以 [Waza](https://github.com/tw93/Waza) 為基礎，融合 [Matt Pocock skills](https://github.com/mattpocock/skills) 與 [pstack](https://github.com/cursor/plugins/tree/main/pstack) 的原則化設計；完整來源見下方授權說明。
+fskill 保留 **8 個依技能按需載入的精簡工作流 + 確定性腳本**，把 `pstack` 風格工程原則直接融入對應工作流。單條技能透過 `/name` 或 `$name` 進入；全部 8 條均須顯式呼叫。以 [Waza](https://github.com/tw93/Waza) 為基礎，融合 [Matt Pocock skills](https://github.com/mattpocock/skills) 與 [pstack](https://github.com/cursor/plugins/tree/main/pstack) 的原則化設計；完整來源見下方授權說明。
 
 | 技能 | 分組 | 它做什麼 |
 | :--- | :--- | :--- |
@@ -105,7 +105,7 @@ Codex 顯示剩餘額度，上方 Claude Code 狀態列顯示已用百分比（�
 
 fskill 是 gofenix 自己的技能集，結合 [tw93/Waza](https://github.com/tw93/Waza) 的工具腳本與 [pstack](https://github.com/cursor/plugins/tree/main/pstack) 的原則化設計，保留 **8 個精簡工作流**（`think`、`hunt`、`check`、`ui`、`learn`、`write`、`handoff`、`health`），把核心工程原則直接內嵌進對應工作流，並搭配確定性檢查腳本。
 
-每條技能都能用 `/name` 或 `$name` 呼叫；`think`、`hunt`、`check` 會依任務自動啟用，其餘 5 條僅限顯式呼叫。
+每條技能都能用 `/name` 或 `$name` 呼叫；全部 8 條均須顯式呼叫。
 
 ## 移除
 
