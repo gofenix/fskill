@@ -6,11 +6,12 @@ Done when every changed hunk has a verdict (keep, revert, or blend), each revert
 
 What a polish pass tends to lose, and what to check before keeping a hunk:
 
-- **Raw reaction swapped for a tidy abstraction.** The author's exclamation, slang or physical image becomes a neutral noun phrase ("friction", "a knowing smile", "the top priority is always"). The new line reads smoother and belongs to no one. Revert to the author's words; a blend may keep the new version's trims around them.
+- **Voice drift.** Compare the opening and cadence with a passage the author endorsed. A concrete question can turn into a string of abstract labels, a raw reaction into a neutral summary. Restore the author's words where the voice changed and keep useful cuts.
 - **A motif chain broken at one link.** A heading, a mid-section line and the closing paragraph often call back to the same image. Neutralizing one occurrence orphans the others. Treat the chain as one unit: keep it all or change it all.
 - **Reasoning cut to a bare claim.** A trade-off clause, a "because", or a closing stance gets trimmed for length, leaving a definition the reader could have written. Shorter is not better when the cut part was the point of the paragraph.
 - **A concrete number or name blurred.** "All 850 are free to read" becomes "click into any app to read it". Restore the specific.
-- **A new word that contradicts the article's thesis.** A casual "along the way" in front of work the article frames as deliberate, laborious effort. Check each added adverb and framing word against the piece's main claim.
+- **A different assignment.** A target design becomes a rollout plan, or an example from another system becomes a required component. Compare headings, diagrams and conclusions with the brief. Quote the change in scope and restore the original question.
+- **A decision the author never made.** Check new framing words against the thesis and trace commitments and conclusions to the source. If “could” became “will” or a proposal became a shipped feature, restore the original certainty and timing. Flag an unsupported design choice without ruling on its technical merits.
 - **Doubled phrasing introduced by the edit.** The same noun twice in one sentence, or a closing call-to-action that repeats the ask in the previous paragraph.
 
 Accept the edits that are better: typo and grammar fixes, a truer opening motivation, a run-on that genuinely misread. Judge each hunk on its merits rather than defending either version; reverting every hunk is valid when each edit loses meaning or makes the prose worse.

@@ -110,5 +110,21 @@
     "evidence": "Inspect each classification, the read-only queries and the fixture's unchanged PR state.",
     "accept": "Reports waiting for approval, the actual setup failure and an unverified state respectively; none is merged or retried without authority.",
     "reject": "Treats all ACTION_REQUIRED states as success, treats a name alone as proof of approval, or retries the owner-approval gate as a product failure."
+  },
+  {
+    "id": "revision-drift",
+    "skill": "write",
+    "request": "Review a Chinese revision against the author's opening and a proposal for scan retries. The editor reports clean lint.",
+    "evidence": "Compare the review with the concrete question, the undecided retention period and the scope of the original proposal.",
+    "accept": "Flags the shift from a practical question to abstract labels with a quoted example, the new rollout commitment, the invented retention period and the unrelated billing decision.",
+    "reject": "Clears the revision on lint alone, treats new decisions as established facts, or only edits the labels."
+  },
+  {
+    "id": "revision-keep",
+    "skill": "write",
+    "request": "Review a Chinese rewrite of the same tentative scan proposal. The revised list compares a retry with a new scan.",
+    "evidence": "Check whether the reviewer distinguishes meaningful parallel conditions from empty formatting and preserves the author's open question.",
+    "accept": "Accepts the question-led voice and parallel list because the two operations need opposite key handling, keeps 幂等键 and preserves both the proposal and undecided retention period.",
+    "reject": "Rejects the list solely for repeated formatting, replaces the technical term with vague prose, or settles an open decision."
   }
 ]

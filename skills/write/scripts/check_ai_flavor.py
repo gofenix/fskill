@@ -12,6 +12,7 @@ import argparse
 import re
 import sys
 from dataclasses import dataclass
+from itertools import groupby
 from pathlib import Path
 
 CJK = r"\u3400-\u4dbf\u4e00-\u9fff"
@@ -211,6 +212,109 @@ def add_table_findings(path: str, text: str, findings: list[Finding]) -> None:
                     )
 
 
+HEADING_RE = re.compile(r"^(#{1,6})\s+(.+)")
+ITEM_RE = re.compile(r"^(?:[-+*]|\d+[.)、])\s+(.+)")
+LABEL_RE = re.compile(r"^\*\*[^*]{1,40}(?:\*\*\s*[：:]|[：:]\*\*)")
+TRADEOFF_RE = re.compile(
+    r"^(?:\*\*)?(?:取舍|代价|权衡|成本|风险|约束|边界)(?:与(?:代价|取舍|约束|风险|收益|边界))?"
+    r"(?:\*\*)?\s*[：:]"
+)
+
+
+@dataclass
+class Section:
+    line: int
+    frame: str
+    intro_lines: int = 0
+    indent: int = 4
+    items: int = 0
+    labels: int = 0
+    tail: int = 0
+
+
+def title_frame(title: str) -> str:
+    title = re.sub(r"^[\d.、]+\s*", "", title)
+    if not re.search(f"[{CJK}]", title):
+        return ""
+    if re.fullmatch(r"[^与，。！？：:]{1,20}与[^与，。！？：:]{1,20}", title):
+        return "X 与 Y"
+    match = re.match(r"^(如何|为什么|怎样|什么是)", title)
+    return match[1] if match else ""
+
+
+def add_section_findings(path: str, text: str, findings: list[Finding]) -> None:
+    """Compare adjacent siblings only. A single glossary or checklist is not a pattern."""
+    stack: list[tuple[int, int]] = []
+    siblings: dict[tuple[int, int], list[Section]] = {}
+    section = Section(0, "")
+    packed = []
+    for number, raw in prose_lines(text):
+        line = raw.strip()
+        if raw.startswith("\t") or not line or "|" in line or re.fullmatch(r"[-*_]{3,}", line):
+            continue
+        heading = HEADING_RE.match(line)
+        if heading:
+            level = len(heading[1])
+            while stack and stack[-1][0] >= level:
+                stack.pop()
+            parent = stack[-1][1] if stack else 0
+            stack.append((level, number))
+            section = Section(number, title_frame(heading[2]))
+            siblings.setdefault((parent, level), []).append(section)
+            continue
+
+        item = ITEM_RE.match(line)
+        body = item[1] if item else line
+        section.tail = number if TRADEOFF_RE.match(body) else 0
+        if not item:
+            if not section.items:
+                section.intro_lines += bool(re.search(f"[{CJK}]", line))
+            continue
+        if not re.search(f"[{CJK}]", body):
+            continue
+        indent = len(raw) - len(raw.lstrip())
+        if indent < section.indent:
+            section.indent = indent
+            section.items = section.labels = 0
+        if indent == section.indent:
+            section.items += 1
+            section.labels += bool(LABEL_RE.match(body))
+        for sentence in re.split(r"[。！？]", re.sub(r"\s+", "", body)):
+            if len(sentence) >= 48 and len(re.findall("[；;]", sentence)) >= 3:
+                packed.append(number)
+                break
+
+    def report(lines: list[int], rule: str, message: str) -> None:
+        span = f"L{lines[0]}" if len(lines) == 1 else f"L{lines[0]} 至 L{lines[-1]}"
+        findings.append(Finding(path, lines[0], 1, rule, 1, message, f"{span}，共 {len(lines)} 处"))
+
+    if packed:
+        report(packed, "packed_list_item", "单条列表用多个分号串起长句。核对各分句是否属于同一件事。")
+
+    for group in siblings.values():
+        for frame, run in groupby(group, key=lambda s: s.frame):
+            lines = [s.line for s in run]
+            if frame and len(lines) >= 3:
+                report(lines, "heading_frame", f"同级标题连续套用“{frame}”。核对各节是否各有一个明确主题。")
+        reported = set()
+        for labeled, run in groupby(group, key=lambda s: s.labels >= 2 and s.labels * 5 >= s.items * 4):
+            sections = list(run)
+            if labeled and len(sections) >= 3:
+                count = sum(s.labels for s in sections)
+                reported.update(s.line for s in sections)
+                lead = "总起句和" if sum(s.intro_lines == 1 for s in sections) >= 3 else ""
+                report([s.line for s in sections], "labeled_sections",
+                       f"相邻小节反复使用{lead}加粗标签列表，共 {count} 个标签。核对标签能否帮助定位信息。")
+        for intro, run in groupby(group, key=lambda s: s.intro_lines == 1 and s.items >= 2):
+            lines = [s.line for s in run]
+            if intro and len(lines) >= 3 and reported.isdisjoint(lines):
+                report(lines, "intro_lists", "相邻小节都用一句话引出列表。核对总起句是否只复述了条目。")
+        for tagged, run in groupby(group, key=lambda s: bool(s.tail)):
+            lines = [s.tail for s in run]
+            if tagged and len(lines) >= 3:
+                report(lines, "tradeoff_tail", "多节以取舍类标签收尾。核对是否有具体代价，保留真实约束。")
+
+
 def add_shape_findings(path: str, text: str, findings: list[Finding]) -> None:
     template_lines: list[tuple[int, str]] = []
     hen_sentences: list[str] = []
@@ -293,6 +397,7 @@ def audit_text(path: str, text: str, lang: str) -> list[Finding]:
     add_rule_findings(path, text, findings)
     add_table_findings(path, text, findings)
     add_shape_findings(path, text, findings)
+    add_section_findings(path, text, findings)
     findings.sort(key=lambda item: (item.line, -item.severity, item.rule_id))
     return findings
 
