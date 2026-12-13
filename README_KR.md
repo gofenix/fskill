@@ -21,9 +21,9 @@ fskill은 **8개의 슬림 워크플로우 + 결정론적 스크립트**로 구�
 | [`/think`](skills/think/SKILL.md) | 방향 정하기 | 구현 전 설계, 가치 판단, 범위 분류, `grill me`, 추가 전 삭제·구조 제약. |
 | [`/hunt`](skills/hunt/SKILL.md) | 문제 찾기 | 런타임 증거 기반 근본 원인 분석, Red-to-Green 테스트, 단일 가설 지표 개선. |
 | [`/check`](skills/check/SKILL.md) | 확인 | diff/PR 검토, 실제 동작 검증, 릴리스 가치 판단, 프로젝트 감사, 사고 대장 검증. |
-| [`/ui`](skills/ui/SKILL.md) | 화면 | 반 AI slop UI 제작과 실렌더링 스크린샷 검증(명시적 호출). |
-| [`/learn`](skills/learn/SKILL.md) [`/write`](skills/write/SKILL.md) | 읽고 쓰기 | URL/PDF 수집과 1차 자료 조사, AI 투 제거 및 릴리스 노트 작성(명시적 호출). |
-| [`/handoff`](skills/handoff/SKILL.md) [`/health`](skills/health/SKILL.md) | 다음에 쓰기 | 세션 인수인계, 에이전트 설정·hooks·MCP·토큰 도구 점검 및 규칙 슬림화(명시적 호출). |
+| [`/ui`](skills/ui/SKILL.md) | 화면 | 반 AI slop UI 제작과 실렌더링 스크린샷 검증. |
+| [`/learn`](skills/learn/SKILL.md) [`/write`](skills/write/SKILL.md) | 읽고 쓰기 | URL/PDF 수집과 1차 자료 조사, AI 투 제거 및 릴리스 노트 작성. |
+| [`/handoff`](skills/handoff/SKILL.md) [`/health`](skills/health/SKILL.md) | 다음에 쓰기 | 세션 인수인계, 에이전트 설정·hooks·MCP·토큰 도구 점검 및 규칙 슬림화. |
 
 전체 라우팅과 경계는 [skills/RESOLVER.md](skills/RESOLVER.md)를 참고하세요.
 

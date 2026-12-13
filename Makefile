@@ -15,13 +15,9 @@ verify-docs:
 
 # Python unit tests. Live in tests/python/ and target the small pure-logic
 # pieces of verify_skills and build_metadata that the shell smoke tests
-# cannot exercise directly. Skipped gracefully if pytest is not installed.
+# cannot exercise directly.
 verify-unit:
-	@if python3 -c "import pytest" 2>/dev/null; then \
-	  python3 -m pytest tests/python/ -q; \
-	else \
-	  echo "verify-unit: skipped (pytest not installed; run: pip install --user pytest)"; \
-	fi
+	python3 -m pytest tests/python/ -q
 
 # Regenerate marketplace.json (and any future generated files) from VERSION +
 # SKILL.md frontmatter. Single source of truth lives there.

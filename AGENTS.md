@@ -1,6 +1,6 @@
 # fskill Agent Guide
 
-This file is the canonical agent guide for the fskill repository. `CLAUDE.md` is a symlink to it, so Claude Code and Codex see identical content. Edit this file; do not edit `CLAUDE.md`.
+This file is the canonical agent guide for the fskill repository. `CLAUDE.md` is a symlink to it, so Claude Code and Codex see identical content. Edit this file; do not edit `CLAUDE.md`. Before changing `evals/`, read [the eval guide](evals/README.md).
 
 ## Project
 
@@ -47,6 +47,8 @@ Verify Health changes with `make verify-unit` plus the matching smoke (`tests/te
 
 ## Commands
 
+Install pytest for the Python interpreter on PATH before running `make test` or `make verify-unit` (in a virtual environment, run `python3 -m pip install pytest`). Both targets fail if pytest is unavailable.
+
 ```bash
 make test             # verify-docs + verify-generated + verify-routing + verify-scripts + verify-unit + all smokes
 make regenerate       # rewrite marketplace.json, README install URLs, plugin mirrors
@@ -84,7 +86,7 @@ Examples: `verify_skills.py` is a script; `skills/write/references/write-zh.md` 
 - `SKILL.md` carries what every run of that skill needs; a body only some runs need belongs in `references/`, reached from a picker row or a conditional line that names the trigger. Mutually exclusive modes are the clearest case: a diff review should not pay for the release, triage, and audit playbooks. Deterministic checks keep going to `scripts/`; this rule is about where the judgment prose loads, not about splitting a skill.
 - Keep every workflow `SKILL.md` on one skeleton so they read as a set: a `🥷` first line inlined, then `## 交付约定` (目标, 完成条件, 依据, 交付形式), then concise inline memory boundaries for the 6 memory-aware skills under `## 调用边界`, then the lines the skill does not cross (`不用于`). Invocation is `/name` or `$name`. All eight require an explicit call. Tables are compact `| a | b |` with no hand-aligned spacing; a numbered step sequence stays contiguous, with side-checks grouped under a step rather than wedged between two.
 - Avoid broad skills that mix unrelated workflows.
-- The set is the 8 lean workflow skills under `skills/` (`think`, `hunt`, `check`, `ui`, `learn`, `write`, `handoff`, `health` explicit-only). Do not add, rename, or split a skill without an explicit decision. Behavior additions consolidate into existing skill workflows, `skills/*/references/`, or `scripts/`.
+- The set is the 8 lean workflow skills under `skills/` (`think`, `hunt`, `check`, `ui`, `learn`, `write`, `handoff`, `health`, all explicit-only). Do not add, rename, or split a skill without an explicit decision. Behavior additions consolidate into existing skill workflows, `skills/*/references/`, or `scripts/`.
 - Keep generic programmer capabilities in fskill. Project-specific constraints should be extracted from public repository context or user-provided task context.
 - Treat `code-review` as an invocation alias for fskill `check`, not as a separate generic skill.
 - Skill names stay short verbs (`check`, `think`). Decline requests to rename them or to prefix the skill names with `fskill-`. The `fskill-<name>` per-skill plugin ids in `.claude-plugin/marketplace.json` are the host's install namespace, not skill names. Short commands stay `/think`; the plugin namespace is `/fskill:check`.

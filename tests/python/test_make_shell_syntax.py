@@ -49,3 +49,19 @@ def test_verify_scripts_checks_each_shell_file(tmp_path, broken):
     else:
         assert result.returncode != 0, result.stdout + result.stderr
         assert broken in result.stderr
+
+
+def test_verify_unit_fails_without_pytest(tmp_path):
+    shutil.copyfile(ROOT / "Makefile", tmp_path / "Makefile")
+    python = tmp_path / "python3"
+    python.write_text("#!/bin/sh\necho 'No module named pytest' >&2\nexit 1\n")
+    python.chmod(0o755)
+    result = subprocess.run(
+        ["make", "-s", "verify-unit"],
+        cwd=tmp_path,
+        env={**os.environ, "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}"},
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode != 0
+    assert "pytest" in result.stderr

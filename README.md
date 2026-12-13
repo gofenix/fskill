@@ -21,9 +21,9 @@ fskill keeps **8 lean workflow skills** with `pstack`-style engineering principl
 | [`/think`](skills/think/SKILL.md) | Decide | Pre-implementation plan, value judgment (`Drop/Keep/Pivot`), scope triage, `grill me`, and subtraction/structure checks. |
 | [`/hunt`](skills/hunt/SKILL.md) | Find the problem | Root-cause debugging with runtime proof, red-to-green tests, and single-hypothesis metric optimization. |
 | [`/check`](skills/check/SKILL.md) | Review | Evidence-backed diff/PR review, live verification, release judgment, audit signals, and incident replay. |
-| [`/ui`](skills/ui/SKILL.md) | Interface | Distinctive, non-slop frontend UI design, motion, and real-render verification (explicit call). |
-| [`/learn`](skills/learn/SKILL.md) [`/write`](skills/write/SKILL.md) | Read and write | Fetch one URL/PDF or synthesize primary sources; de-AI prose and release notes (explicit call). |
-| [`/handoff`](skills/handoff/SKILL.md) [`/health`](skills/health/SKILL.md) | Keep | Compact session handoff, agent config/hooks/MCP/token-tool audits, and rule pruning (explicit call). |
+| [`/ui`](skills/ui/SKILL.md) | Interface | Distinctive, non-slop frontend UI design, motion, and real-render verification. |
+| [`/learn`](skills/learn/SKILL.md) [`/write`](skills/write/SKILL.md) | Read and write | Fetch one URL/PDF or synthesize primary sources; de-AI prose and release notes. |
+| [`/handoff`](skills/handoff/SKILL.md) [`/health`](skills/health/SKILL.md) | Keep | Compact session handoff, agent config/hooks/MCP/token-tool audits, and rule pruning. |
 
 See [skills/RESOLVER.md](skills/RESOLVER.md) for the full trigger map and boundaries.
 
@@ -35,7 +35,7 @@ See [skills/RESOLVER.md](skills/RESOLVER.md) for the full trigger map and bounda
 npx skills add gofenix/fskill -a claude-code codex cursor -g -y
 ```
 
-One copy lands in `~/.agents/skills`, the shared skills directory. Claude Code is symlinked in; Codex, Cursor, Gemini CLI, Copilot, Amp, Kimi Code CLI, and every other agent that reads that directory picks up all 8 workflow skills. Explicit-only workflows start only on `/ui`, `$ui`, `/write`, etc. Agents with a private skills directory take their id after `-a` (for example `antigravity-cli` or `qwen-code`). Update with `npx skills update -g -y`. You can also tell your agent to install it:
+One copy lands in `~/.agents/skills`, the shared skills directory. Claude Code is symlinked in; Codex, Cursor, Gemini CLI, Copilot, Amp, Kimi Code CLI, and every other agent that reads that directory picks up all 8 workflow skills. Agents with a private skills directory take their id after `-a` (for example `antigravity-cli` or `qwen-code`). Update with `npx skills update -g -y`. You can also tell your agent to install it:
 > Install fskill for me by reading https://github.com/gofenix/fskill/blob/main/llms.txt
 
 **Host plugin**, if you prefer the host's own update command (skills are namespaced, `/fskill:check`)

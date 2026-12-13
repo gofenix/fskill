@@ -94,7 +94,7 @@ def lint_text(text: str, markdown: bool = True) -> list[tuple[int, Marker, str]]
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Chinese tone lint derived from Waza write rules.")
+    parser = argparse.ArgumentParser(description="Chinese tone lint for fskill write rules.")
     parser.add_argument("paths", nargs="*", type=Path)
     parser.add_argument("--list", action="store_true", help="print every marker with its source rule")
     args = parser.parse_args(argv)

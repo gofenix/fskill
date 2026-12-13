@@ -21,9 +21,9 @@ fskill 保留 **8 個依技能按需載入的精簡工作流 + 確定性腳本**
 | [`/think`](skills/think/SKILL.md) | 想清楚 | 動手前方案規劃、價值判斷（放棄/保留/轉向）、範圍分類、`grill me` 與先減後增/結構約束。 |
 | [`/hunt`](skills/hunt/SKILL.md) | 找問題 | 用執行期證據查實根因、先紅後綠驗證與單假設指標對照（含基線口徑）。 |
 | [`/check`](skills/check/SKILL.md) | 做檢查 | 審 diff/PR、真實驗收、發版價值判斷、發布產物門禁、專案審計與事故重放。 |
-| [`/ui`](skills/ui/SKILL.md) | 介面 | 做出有方向感、反 AI slop 的介面，依真實算繪與截圖驗收（顯式呼叫）。 |
-| [`/learn`](skills/learn/SKILL.md) [`/write`](skills/write/SKILL.md) | 讀和寫 | 抓取 URL/PDF 與一手調研；去掉中英文與發布說明 AI 味（顯式呼叫）。 |
-| [`/handoff`](skills/handoff/SKILL.md) [`/health`](skills/health/SKILL.md) | 下次還能用 | 會話交接與現況核對；Agent 設定/hooks/MCP/省 token 工具體檢與規則瘦身（顯式呼叫）。 |
+| [`/ui`](skills/ui/SKILL.md) | 介面 | 做出有方向感、反 AI slop 的介面，依真實算繪與截圖驗收。 |
+| [`/learn`](skills/learn/SKILL.md) [`/write`](skills/write/SKILL.md) | 讀和寫 | 抓取 URL/PDF 與一手調研；去掉中英文與發布說明 AI 味。 |
+| [`/handoff`](skills/handoff/SKILL.md) [`/health`](skills/health/SKILL.md) | 下次還能用 | 會話交接與現況核對；Agent 設定/hooks/MCP/省 token 工具體檢與規則瘦身。 |
 
 完整觸發對照與呼叫邊界見 [skills/RESOLVER.md](skills/RESOLVER.md)。
 
@@ -35,7 +35,7 @@ fskill 保留 **8 個依技能按需載入的精簡工作流 + 確定性腳本**
 npx skills add gofenix/fskill -a claude-code codex cursor -g -y
 ```
 
-技能統一存放在 `~/.agents/skills` 共享目錄，Claude Code 透過符號連結接入，Codex、Cursor、Gemini CLI、Copilot、Amp、Kimi Code CLI 以及其他能讀這個目錄的 Agent 都會讀到這 8 個工作流。僅限顯式呼叫的工作流只在 `/ui`、`$ui`、`/write` 等明確點名時進入。有自己技能目錄的 Agent 在 `-a` 後面寫上它的 ID，比如 `antigravity-cli` 或 `qwen-code`，後續透過 `npx skills update -g -y` 保持更新。也可以直接告訴你的 Agent 幫你安裝：
+技能統一存放在 `~/.agents/skills` 共享目錄，Claude Code 透過符號連結接入，Codex、Cursor、Gemini CLI、Copilot、Amp、Kimi Code CLI 以及其他能讀這個目錄的 Agent 都會讀到這 8 個工作流。有自己技能目錄的 Agent 在 `-a` 後面寫上它的 ID，比如 `antigravity-cli` 或 `qwen-code`，後續透過 `npx skills update -g -y` 保持更新。也可以直接告訴你的 Agent 幫你安裝：
 > 閱讀 https://github.com/gofenix/fskill/blob/main/llms.txt 幫我安裝 fskill
 
 **宿主外掛方式**，如果你更習慣使用宿主自有的更新指令（技能帶有命名空間前綴，如 `/fskill:check`）：

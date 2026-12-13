@@ -21,9 +21,9 @@ fskill は **8 つのスリムなワークフロー + 決定論的スクリプ�
 | [`/think`](skills/think/SKILL.md) | 方向を決める | 計画、価値判断、範囲分類、`grill me`、削減と型境界の設計。 |
 | [`/hunt`](skills/hunt/SKILL.md) | 問題を探す | 実行時証拠に基づく根本原因特定、Red-to-Green テスト、単一仮説の指標改善。 |
 | [`/check`](skills/check/SKILL.md) | 確認する | diff/PR レビュー、実動作検証、リリース可否判断、プロジェクト監査、事故台帳検証。 |
-| [`/ui`](skills/ui/SKILL.md) | 画面 | 反 AI slop の UI 設計と実画面スクリーンショット検証（明示呼び出し）。 |
-| [`/learn`](skills/learn/SKILL.md) [`/write`](skills/write/SKILL.md) | 読む・書く | URL/PDF 取得と一次資料調査、AI 臭除去・リリースノート（明示呼び出し）。 |
-| [`/handoff`](skills/handoff/SKILL.md) [`/health`](skills/health/SKILL.md) | 次も使える | セッション引き継ぎ、Agent 設定・hooks・MCP・省トークン監査とルール削減（明示呼び出し）。 |
+| [`/ui`](skills/ui/SKILL.md) | 画面 | 反 AI slop の UI 設計と実画面スクリーンショット検証。 |
+| [`/learn`](skills/learn/SKILL.md) [`/write`](skills/write/SKILL.md) | 読む・書く | URL/PDF 取得と一次資料調査、AI 臭除去・リリースノート。 |
+| [`/handoff`](skills/handoff/SKILL.md) [`/health`](skills/health/SKILL.md) | 次も使える | セッション引き継ぎ、Agent 設定・hooks・MCP・省トークン監査とルール削減。 |
 
 一覧と境界は [skills/RESOLVER.md](skills/RESOLVER.md) を参照してください。
 
