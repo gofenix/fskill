@@ -114,7 +114,7 @@ set_secret() {
     WIZARD_SKIPPED+=("GitHub secret ${name}：写入请求异常，已回读名称清单但新值仍未知")
     return 2
   fi
-  if ! printf '%s\n' "$names" | grep -Fxq "$name"; then
+  if ! grep -Fxq -- "$name" <<< "$names"; then
     WIZARD_SKIPPED+=("GitHub secret ${name}：写入请求成功，未回读到名称")
     return 2
   fi

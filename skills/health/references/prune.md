@@ -51,7 +51,9 @@
 - 先搬再压。改写正是约束在机械检查全绿时丢失的地方；整行搬运能保住措辞。
 - 修复后在项目根运行 `python3 "$HEALTH_DIR/scripts/check_moved_lines.py" <base-rev>`（`HEALTH_DIR` 为独立安装时的 `health` 根目录或 Desktop 合包下的 `skills/health`；目标在默认指引路径外时用 `--include GLOB`）。每一条缺失行都必须对应台账里已确认的 `delete` 或 `edit`。
 - 重跑收集器：`path_rules_matching_nothing` 必须为 0；每个会删除、搬运或上传用户数据的源文件，仍必须命中管辖它的规则，出现在 `largest_effective_paths` 或直接选择器校验里。
-- 拆分后 grep 旧文件名：仍把读者指向旧位置的指针会静默过期。
+- 拆分后在当前仓库和引用它的兄弟仓库中 grep 旧文件名：仍把读者指向旧位置的指针会静默过期。
 - 瘦身提交后做过删审计：用 `python3 "$HEALTH_DIR/scripts/check_moved_lines.py" <base-rev> --head <prune-rev>` 列出消失的行（每个瘦身提交跑一次），只把这份清单和仓库交给没参与瘦身的审查者。审查者对每条丢失行 grep 关键词而非整句，只有在当前树中任何位置都找不到该含义时才标记，标记的行从基线版本原样恢复。
 - 新增或移动的文件要对照发布范围检查：部署目录、包的 `files`、打包白名单。
-- 加载探针会启动会话，需要授权：在被移动的文件里放一行哨兵，读一个匹配文件后开新会话问它，再读一个不匹配的文件后问一次。然后跑一个真实任务和规则本来要防的历史故障，把 diff 交给没参与的人审查。
+- 加载探针须先获授权。在移动文件中放入哨兵，分别读匹配与不匹配的文件，核对新会话能否看到它；再用真实任务重放历史故障，交给独立审查者核对 diff。
+- 行为探针只覆盖 Claude Code。每个移出的主题写一个不提示规则的真实问题、原文证据和评分标准，用 `python3 "$HEALTH_DIR/scripts/guidance_probe.py" probes.json --repo <name> --base <base-rev> --dry-run` 核对两侧证据。去掉 `--dry-run` 会启动 Claude CLI 并产生调用费用，须另获授权。用 `--out` 抽查评分，前后翻转的用例以 `--runs 3` 复核，修复退化再提交。
+- 若台账确认要限制后续增长，将 `$HEALTH_DIR/scripts/guidance_budget.py` 复制到目标项目的脚本目录，命名为 `check_guidance_budget.py`，记录根指引及超标规则的上限，把检查和 `--self-test` 接入现有验证。上限随精简下调，调高须维护者确认。共享规则中仅适用于分支的路径列入 `FORK_ONLY_GLOBS`。

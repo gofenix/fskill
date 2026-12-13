@@ -1,9 +1,9 @@
 ---
 name: check
-description: "基于现场证据审查 diff、PR、发布就绪状态与项目代码健康；只判断发版价值或按授权交付。Use when reviewing changes, assessing release readiness, auditing a project, or handling PRs and releases; 仅在显式调用时使用：/check、$check 或 fskill 限定调用。不用于尚未定性的方案设计或根因调试。"
-when_to_use: "/check, $check, /fskill:check, /fskill check, code review, code-review, 审查代码, 值不值得发版, 发布收尾"
+description: "基于现场证据审查 diff、分拣跨仓库 issue/PR、核对发布就绪状态与项目代码健康；只判断发版价值或按授权交付。Use when reviewing changes, assessing release readiness, auditing a project, or handling PRs and releases; 仅在显式调用时使用：/check、$check 或 fskill 限定调用。不用于尚未定性的方案设计或根因调试。"
+when_to_use: "/check, $check, /fskill:check, /fskill check, code review, code-review, 审查代码, 批量处理 issue 和 PR, 值不值得发版, 发布收尾"
 disable-model-invocation: true
-dispatch_intent: "基于证据审查 diff/PR、项目体检、发版价值判断与发布收尾"
+dispatch_intent: "基于证据审查 diff/PR、跨仓库分拣、项目体检、发版价值判断与发布收尾"
 ---
 
 # Check: 交付前把关
@@ -45,6 +45,7 @@ git status --short --branch -uall
 4. **发版判断与发布产物**：仅问“值不值得发版”时给出 **该发 / 可以等 / 不该发** 与三条真实约束理由（影响、风险、时机），不顺手发布。涉及打包、签名、公证、release asset、版本号与发版就绪核对时读取 [发布产物](references/release-artifacts.md)；缺证据直接标缺口，**不能说已就绪**。
 5. **项目审计模式**：做项目质量体检时定位已加载 `check` 目录为 `CHECK_DIR`，运行 `python3 "$CHECK_DIR/scripts/audit_signals.py" --root <project>` 并结合项目上下文核查；报告不带无契约分数的可行动问题。
 6. **事故台账与重放**：项目维护 `docs/incidents.md` 且缺陷曾到达用户，或需评估 reviewer/技能变化后的回归时，读取 [事故台账](references/incident-ledger.md)。
+7. **批量处理 issue 和 PR**：按仓库从托管平台核对范围、排除原因和初始编号。逐项读完讨论、关联提交、已关闭 PR 和项目决策，拆开复合请求，区分已修、已发布与待处理。证据不足保留待定，回复、关闭、修改和合并分别受授权约束。结束前刷新队列，单列新增项，按仓库及总计列出本次修复、此前已解决、不计划处理和仍待处理的数量与阻塞原因。
 
 ## 验证
 

@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -51,6 +52,7 @@ def main():
         stub.chmod(0o755)
         env = dict(os.environ, PATH=f"{scratch}{os.pathsep}{os.environ['PATH']}",
                    CURL_LOG=str(curl_log))
+        env.pop("DEEPSEEK_API_KEY", None)
         server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -84,6 +86,32 @@ def main():
             expected = ["/article"] * 3 + ["/unavailable", "/short", "/short"]
             assert Handler.requests == expected, Handler.requests
 
+            # A key alone must never enable a third-party request.
+            for script in ("fetch.sh", "fetch_local.py"):
+                shutil.copy(ROOT / "skills/learn/scripts" / script, scratch)
+            (scratch / "deepseek.py").write_text(
+                'from pathlib import Path\nimport sys\n'
+                'Path(__file__).with_suffix(".log").write_text(" ".join(sys.argv[1:]))\n'
+                'print("mock article\\n" * 8)\n'
+            )
+            mock_log = scratch / "deepseek.log"
+            keyed = dict(env, DEEPSEEK_API_KEY="test-only")
+            for proxy in (False, True):
+                cmd = ["bash", str(scratch / "fetch.sh")]
+                if proxy:
+                    cmd.append("--use-proxy")
+                result = subprocess.run(cmd + [base + "/unavailable"], env=keyed,
+                                        capture_output=True, text=True, timeout=60)
+                assert "tier=local status=fail" in result.stderr, result.stderr
+                assert not curl_log.exists()
+                if proxy:
+                    assert result.returncode == 0, result.stderr
+                    assert mock_log.read_text() == "fetch " + base + "/unavailable"
+                    assert "tier=deepseek status=ok" in result.stderr
+                    assert "mock article" in result.stdout
+                else:
+                    assert result.returncode == 1 and not mock_log.exists()
+
             # r.jina.ai answers a CAPTCHA-walled page with a header and one
             # warning line, enough lines to pass the count but no content.
             # Every proxy tier must report it as a failure, not as ok.
@@ -109,7 +137,7 @@ def main():
             server.shutdown()
             server.server_close()
             thread.join(timeout=5)
-    print("read fetch smoke: ok (7 loopback cases, no third-party requests)")
+    print("read fetch smoke: ok (9 loopback cases, no third-party requests)")
 
 
 if __name__ == "__main__":

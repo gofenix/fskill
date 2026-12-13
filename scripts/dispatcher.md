@@ -14,14 +14,14 @@ Every skill takes `/name`, `$name`, `/fskill:name`, or `/fskill name`. All eight
 <!-- routing-table:start -->
 | Intent | Skill | File |
 |--------|-------|------|
-| 基于证据审查 diff/PR、项目体检、发版价值判断与发布收尾 | check | `skills/check/SKILL.md` |
+| 基于证据审查 diff/PR、跨仓库分拣、项目体检、发版价值判断与发布收尾 | check | `skills/check/SKILL.md` |
 | 压缩当前会话供下一位 Agent 接手，或接入历史现场并核对最新状态 | handoff | `skills/handoff/SKILL.md` |
 | 用确定性脚本审计 Agent 配置与可维护性、排查省 token 工具与做规则瘦身 | health | `skills/health/SKILL.md` |
 | 用运行时证据证明根因，或对已定指标做单假设对照实验 | hunt | `skills/hunt/SKILL.md` |
 | 抓取 URL/PDF 内容、多一手来源调研与代码系统梳理 | learn | `skills/learn/SKILL.md` |
 | 动手前方案规划、价值判断、需求分类、术语重构与深化提示词、grill-me 压测 | think | `skills/think/SKILL.md` |
 | 构建可交互前端界面、视觉打磨与按截图逐层改进 | ui | `skills/ui/SKILL.md` |
-| 中英文写作润色、发布说明与本地化文案、消除歧义与 AI 味 | write | `skills/write/SKILL.md` |
+| 中英文写作润色、改稿对照、发布说明与本地化文案、消除歧义与 AI 味 | write | `skills/write/SKILL.md` |
 <!-- routing-table:end -->
 
 ## How This Works

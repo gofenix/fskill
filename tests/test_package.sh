@@ -37,6 +37,11 @@ for required in \
   skills/health/references/prune.md \
   skills/ui/references/design-traps.md \
   skills/write/references/write-zh.md \
+  skills/write/references/mode-revision-review.md \
+  skills/check/scripts/incident_ledger.py \
+  skills/learn/scripts/deepseek.py \
+  skills/health/scripts/guidance_probe.py \
+  skills/health/scripts/guidance_budget.py \
   skills/check/scripts/audit_signals.py \
   skills/learn/scripts/fetch.sh \
   skills/health/scripts/block-pipe-to-shell.py \
@@ -72,7 +77,7 @@ for forbidden in \
     echo "forbidden file leaked into package: $forbidden"; exit 1
   fi
 done
-if grep -qE '^(docs|tests|rules|\.github|\.claude-plugin|\.codex-plugin|\.agents|plugins)/' "$tmpdir/manifest"; then
+if grep -qE '^(docs|tests|evals|rules|\.github|\.claude-plugin|\.codex-plugin|\.agents|plugins)/' "$tmpdir/manifest"; then
   echo "forbidden directory leaked into package"; exit 1
 fi
 

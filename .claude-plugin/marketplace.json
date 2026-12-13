@@ -17,7 +17,7 @@
     },
     {
       "name": "fskill-check",
-      "description": "基于现场证据审查 diff、PR、发布就绪状态与项目代码健康；只判断发版价值或按授权交付。Use when reviewing changes, assessing release readiness, auditing a project, or handling PRs and releases; 仅在显式调用时使用：/check、$check 或 fskill 限定调用。不用于尚未定性的方案设计或根因调试。",
+      "description": "基于现场证据审查 diff、分拣跨仓库 issue/PR、核对发布就绪状态与项目代码健康；只判断发版价值或按授权交付。Use when reviewing changes, assessing release readiness, auditing a project, or handling PRs and releases; 仅在显式调用时使用：/check、$check 或 fskill 限定调用。不用于尚未定性的方案设计或根因调试。",
       "version": "3.39.0",
       "category": "development",
       "source": "./skills/check",
@@ -101,7 +101,7 @@
     },
     {
       "name": "fskill-write",
-      "description": "去掉中英文自然语言、技术说明与本地化文案里的 AI 味并保留原意。Use when drafting, polishing, localizing, or de-AI editing prose; 仅在显式调用时使用：/write、$write 或 fskill 限定调用。不用于代码/PR/PRD 技术正确性审查。",
+      "description": "去掉中英文自然语言、技术说明与本地化文案里的 AI 味并保留原意。Use when drafting, comparing revisions, polishing, localizing, or de-AI editing prose; 仅在显式调用时使用：/write、$write 或 fskill 限定调用。不用于代码/PR/PRD 技术正确性审查。",
       "version": "3.39.0",
       "category": "development",
       "source": "./skills/write",

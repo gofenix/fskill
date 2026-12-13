@@ -33,6 +33,7 @@ from skill_checks import (  # noqa: E402
     check_personal_paths,
     check_marketplace,
     check_markdown_links,
+    check_no_fenced_output_templates,
     check_no_root_skill,
     check_no_automatic_update_checks,
     check_outcome_contract,
@@ -76,6 +77,7 @@ def main() -> int:
     check_outcome_contract(skill_files)
     check_context_classifier_literals(root, skill_files)
     check_portable_invocations(root, skill_files)
+    check_no_fenced_output_templates(root, skill_files)
     check_personal_paths(skill_files)
     check_durable_context(root, skill_files)
 
