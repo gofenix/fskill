@@ -147,3 +147,21 @@ def test_weixin_to_markdown_frontmatter():
 
 def test_weixin_to_markdown_error_dict():
     assert fetch_weixin.to_markdown({"error": "boom"}) == "Error: boom"
+
+
+def test_proxy_targets_must_be_public_and_credential_free(monkeypatch):
+    import public_url
+
+    answers = [(2, 1, 6, "", ("8.8.8.8", 443))]
+    monkeypatch.setattr(public_url.socket, "getaddrinfo", lambda *_a, **_kw: answers)
+    assert public_url.shareable("https://example.com/article?id=1")
+    for target in (
+        "file:///private", "ftp://example.com", "http://localhost", "http://intranet",
+        "https://127.0.0.1/", "http://[::1]/", "https://192.168.1.1",
+        "https://user:pass@example.com", "https://example.com/?access_token=secret",
+        "https://example.com/?X-Amz-Signature=secret", "https://example.com/#token=secret",
+        "https://example.com/?API%5FKEY=secret", "https://example.com:abcdef/",
+    ):
+        assert not public_url.shareable(target), target
+    answers.append((2, 1, 6, "", ("10.0.0.1", 443)))
+    assert not public_url.shareable("https://example.com/article")

@@ -12,22 +12,13 @@
 bash "$SKILL_DIR/scripts/fetch.sh" "$URL"
 ```
 
-本地抽取失败时，仅对公开、无敏感信息的 URL 经用户明确同意后使用代理。若设置了 `DEEPSEEK_API_KEY`，代理会先尝试按成功请求计费的 DeepSeek，再依次尝试 defuddle.md、r.jina.ai。密钥不代表授权，需先说明费用和接收方。
+本地抽取失败时，仅对公开、无敏感信息的 URL 经用户明确同意后使用代理。先说明 URL 会依次发给 defuddle.md、r.jina.ai，前者成功即停止。脚本会拦截非公开地址和常见凭据参数，仍需人工检查路径与查询是否含敏感信息。
 
 ```bash
 bash "$SKILL_DIR/scripts/fetch.sh" --use-proxy "$URL"
 ```
 
 读取 stderr 中的 `[fetch] tier=... status=... reason=...`。
-
-## DeepSeek 搜索与抓取
-
-仅在用户明确同意将公开查询或 URL 发送给 DeepSeek 并接受计费时，才使用以下命令。密钥从环境变量 `DEEPSEEK_API_KEY` 读取，不回显。内部链接、登录凭据和私有查询不得外发。
-
-```bash
-python3 "$SKILL_DIR/scripts/deepseek.py" search "$QUERY" --count 5
-python3 "$SKILL_DIR/scripts/deepseek.py" fetch "$URL"
-```
 
 ## 飞书 / Lark
 

@@ -1,5 +1,6 @@
 ---
 name: fskill
+disable-model-invocation: true
 description: 'Dispatch explicit fskill commands. Direct commands stay available; never auto-chain or expand permissions.'
 ---
 

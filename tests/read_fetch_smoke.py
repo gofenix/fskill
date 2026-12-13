@@ -52,7 +52,7 @@ def main():
         stub.chmod(0o755)
         env = dict(os.environ, PATH=f"{scratch}{os.pathsep}{os.environ['PATH']}",
                    CURL_LOG=str(curl_log))
-        env.pop("DEEPSEEK_API_KEY", None)
+        env["DEEPSEEK_API_KEY"] = "unused-test-key"
         server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()
@@ -86,31 +86,32 @@ def main():
             expected = ["/article"] * 3 + ["/unavailable", "/short", "/short"]
             assert Handler.requests == expected, Handler.requests
 
-            # A key alone must never enable a third-party request.
-            for script in ("fetch.sh", "fetch_local.py"):
-                shutil.copy(ROOT / "skills/learn/scripts" / script, scratch)
-            (scratch / "deepseek.py").write_text(
-                'from pathlib import Path\nimport sys\n'
-                'Path(__file__).with_suffix(".log").write_text(" ".join(sys.argv[1:]))\n'
-                'print("mock article\\n" * 8)\n'
+            # Exercise the real fallback and URL check without external I/O.
+            run(fetch + ["--use-proxy"], "/unavailable", False, "proxy requires a public")
+            scripts = ROOT / "skills/learn/scripts"
+            for script in ("fetch.sh", "public_url.py"):
+                shutil.copy(scripts / script, scratch)
+            (scratch / "fetch_local.py").write_text("raise SystemExit(1)\n")
+            fetch = ["bash", str(scratch / "fetch.sh")]
+            url = "https://8.8.8.8/article"
+            for target in ("file:///tmp/x", "https://8.8.8.8/?token=secret", "https://user:pw@8.8.8.8"):
+                result = subprocess.run(fetch + ["--use-proxy", target], env=env,
+                                        capture_output=True, text=True, timeout=15)
+                assert result.returncode == 1 and "proxy requires a public" in result.stderr
+                assert not curl_log.exists() and target not in result.stderr
+            stub.write_text(
+                '#!/bin/sh\n'
+                'echo "$@" >> "$CURL_LOG"\n'
+                'case "$*" in *defuddle.md*) exit 1;; esac\n'
+                'printf "article line\\n%.0s" 1 2 3 4 5 6 7 8\n'
             )
-            mock_log = scratch / "deepseek.log"
-            keyed = dict(env, DEEPSEEK_API_KEY="test-only")
-            for proxy in (False, True):
-                cmd = ["bash", str(scratch / "fetch.sh")]
-                if proxy:
-                    cmd.append("--use-proxy")
-                result = subprocess.run(cmd + [base + "/unavailable"], env=keyed,
-                                        capture_output=True, text=True, timeout=60)
-                assert "tier=local status=fail" in result.stderr, result.stderr
-                assert not curl_log.exists()
-                if proxy:
-                    assert result.returncode == 0, result.stderr
-                    assert mock_log.read_text() == "fetch " + base + "/unavailable"
-                    assert "tier=deepseek status=ok" in result.stderr
-                    assert "mock article" in result.stdout
-                else:
-                    assert result.returncode == 1 and not mock_log.exists()
+            result = subprocess.run(fetch + ["--use-proxy", url], env=env,
+                                    capture_output=True, text=True, timeout=15)
+            assert result.returncode == 0 and "tier=jina status=ok" in result.stderr, result.stderr
+            assert "deepseek" not in result.stderr.lower()
+            assert [line.split()[-1] for line in curl_log.read_text().splitlines()] == [
+                "https://defuddle.md/" + url, "https://defuddle.md/" + url, "https://r.jina.ai/" + url,
+            ]
 
             # r.jina.ai answers a CAPTCHA-walled page with a header and one
             # warning line, enough lines to pass the count but no content.
@@ -126,7 +127,7 @@ def main():
             )
             (jina / "curl").chmod(0o755)
             captcha_env = dict(env, PATH=f"{jina}{os.pathsep}{os.environ['PATH']}")
-            result = subprocess.run(fetch + ["--use-proxy", base + "/unavailable"],
+            result = subprocess.run(fetch + ["--use-proxy", url],
                                     env=captcha_env, capture_output=True,
                                     text=True, timeout=60)
             assert result.returncode == 1, result.stderr
@@ -137,7 +138,7 @@ def main():
             server.shutdown()
             server.server_close()
             thread.join(timeout=5)
-    print("read fetch smoke: ok (9 loopback cases, no third-party requests)")
+    print("read fetch smoke: ok (loopback and mocked proxies, no third-party requests)")
 
 
 if __name__ == "__main__":

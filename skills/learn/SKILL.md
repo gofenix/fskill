@@ -32,7 +32,7 @@ dispatch_intent: "抓取 URL/PDF 内容、多一手来源调研与代码系统�
 | `feishu.cn` / `larksuite.com` | `python3 "$SKILL_DIR/scripts/fetch_feishu.py" "$URL"` | 需配 `FEISHU_APP_ID`/`SECRET`；缺权限不改走第三方代理 |
 | `mp.weixin.qq.com` | 先用 `fetch.sh`，失败改用 `fetch_weixin.py` | 失败或反爬时直说，不编正文 |
 | 本地或远程 `.pdf` / 本地文本 | 宿主文件/PDF 工具或本机 `pdftotext` | 不传给网页抓取脚本；扫描件注明需 OCR |
-| GitHub / 一般网页 / X | 优先 raw/`gh` 或 `bash "$SKILL_DIR/scripts/fetch.sh" "$URL"` | **绝不未获明确同意使用 `--use-proxy`（含配置密钥时的付费 DeepSeek、`defuddle.md` 和 `r.jina.ai`）**，更不得把需登录/带 token 的内部 URL 发往第三方 |
+| GitHub / 一般网页 / X | 优先 raw/`gh` 或 `bash "$SKILL_DIR/scripts/fetch.sh" "$URL"` | **绝不未获明确同意使用 `--use-proxy`（`defuddle.md` 和 `r.jina.ai`）**，更不得把需登录/带 token 的内部 URL 发往第三方 |
 
 文件保存仅在用户要求、后续任务需要或正文过长时写入工作区或系统临时目录。
 

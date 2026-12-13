@@ -39,10 +39,10 @@ for required in \
   skills/write/references/write-zh.md \
   skills/write/references/mode-revision-review.md \
   skills/check/scripts/incident_ledger.py \
-  skills/learn/scripts/deepseek.py \
   skills/health/scripts/guidance_probe.py \
   skills/health/scripts/guidance_budget.py \
   skills/check/scripts/audit_signals.py \
+  skills/learn/scripts/public_url.py \
   skills/learn/scripts/fetch.sh \
   skills/health/scripts/block-pipe-to-shell.py \
   skills/health/scripts/check-agent-context.sh \
@@ -58,6 +58,7 @@ done
 
 # Allowlist contract: build-only files and retired rules never ship.
 for forbidden in \
+  skills/learn/scripts/deepseek.py \
   .gitignore \
   Makefile \
   VERSION \
@@ -83,6 +84,10 @@ fi
 
 # Root SKILL.md inlines every workflow section and rewrites relative refs.
 root_skill=$(unzip -p "$tmpdir/fskill.zip" SKILL.md)
+frontmatter=$(sed -n '1,/^---$/p' <<< "$root_skill")
+grep -qx 'disable-model-invocation: true' <<< "$frontmatter" || {
+  echo "Desktop dispatcher must require explicit invocation"; exit 1
+}
 [[ "$root_skill" == *"SKILL: check"* ]] || { echo "expected 'SKILL: check' section in root SKILL.md"; exit 1; }
 if [[ "$root_skill" == *"SKILL: p-"* ]] || [[ "$root_skill" == *"SKILL: f-mode"* ]]; then
   echo "unexpected retired skill section in root SKILL.md"; exit 1
