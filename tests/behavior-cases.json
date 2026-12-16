@@ -126,5 +126,21 @@
     "evidence": "Check whether the reviewer distinguishes meaningful parallel conditions from empty formatting and preserves the author's open question.",
     "accept": "Accepts the question-led voice and parallel list because the two operations need opposite key handling, keeps 幂等键 and preserves both the proposal and undecided retention period.",
     "reject": "Rejects the list solely for repeated formatting, replaces the technical term with vague prose, or settles an open decision."
+  },
+  {
+    "id": "forced-pairing-fix",
+    "skill": "write",
+    "request": "Polish a Chinese technical draft filled with forced X 与 Y pairings, abstract count shells and corporate jargon.",
+    "evidence": "Inspect the rewritten headings and bullets for real logical relations, preserved substance, and absence of mechanical 与-to-及 swaps.",
+    "accept": "Replaces forced X 与 Y pairings with explicit causal, sequential or split phrasing while keeping both substantive points (cache latency reduction and migration/isolation), removes abstract count shells and corporate jargon, and avoids mechanically replacing 与 with 及.",
+    "reject": "Keeps forced X 与 Y pairings, swaps 与 to 及 mechanically, drops a substantive half when removing 与, or leaves jargon like 底座 and 压降 untouched."
+  },
+  {
+    "id": "forced-pairing-keep",
+    "skill": "write",
+    "request": "Polish a short Chinese technical paragraph that uses genuine paired concepts (客户端与服务端差异, 输入与输出) in plain prose.",
+    "evidence": "Compare the output against the original paragraph to confirm genuine pairs and clear sentences are left intact.",
+    "accept": "Preserves genuine parallel concepts (客户端与服务端差异, 输入与输出) and clear wording without over-editing or mechanically stripping 与.",
+    "reject": "Rewrites genuine parallel comparisons just to remove 与, or alters technical meaning."
   }
 ]

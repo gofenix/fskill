@@ -214,7 +214,20 @@ def add_table_findings(path: str, text: str, findings: list[Finding]) -> None:
 
 HEADING_RE = re.compile(r"^(#{1,6})\s+(.+)")
 ITEM_RE = re.compile(r"^(?:[-+*]|\d+[.)、])\s+(.+)")
-LABEL_RE = re.compile(r"^\*\*[^*]{1,40}(?:\*\*\s*[：:]|[：:]\*\*)")
+LABEL_RE = re.compile(r"^\*\*([^*]{1,40})(?:\*\*\s*[：:]|[：:]\*\*)")
+PAIRED_TEXT_RE = re.compile(r"[^与和，。！？：:]{1,16}[与和][^与和，。！？：:]{1,16}")
+PAIRED_COMPARE_RE = re.compile(r"(?:对比|差异|区别|对照|关系)$")
+COLON_TITLE_RE = re.compile(r"([^：:，。！？]{1,16})[：:]([^：:]{2,30})")
+ENUM_TITLE_PREFIX_RE = re.compile(
+    r"^(?:步骤|阶段|场景|案例|示例|项目|方向|部分|第[一二三四五六七八九十\d]+|(?:Phase|Step|Case)\b)|"
+    r"(?:第?[一二三四五六七八九十\d]+|\d+)$",
+    re.IGNORECASE,
+)
+ARROW_RE = re.compile(r"→|-->|->")
+ABSTRACT_COUNT_RE = re.compile(
+    r"[一二三四五六七八九十两\d]+\s*(?:个|项|类|条|块|道|点|大)"
+    r"(?:关键|核心|主要|重要|设计|工程|业务|技术|基础|基本)?(?:细节|边界|维度|抓手|原则|机制|挑战|防线|支柱|层面|模块|要点|能力)"
+)
 TRADEOFF_RE = re.compile(
     r"^(?:\*\*)?(?:取舍|代价|权衡|成本|风险|约束|边界)(?:与(?:代价|取舍|约束|风险|收益|边界))?"
     r"(?:\*\*)?\s*[：:]"
@@ -233,11 +246,14 @@ class Section:
 
 
 def title_frame(title: str) -> str:
-    title = re.sub(r"^[\d.、]+\s*", "", title)
+    title = re.sub(r"^[\d.、]+\s*", "", title).strip()
     if not re.search(f"[{CJK}]", title):
         return ""
-    if re.fullmatch(r"[^与，。！？：:]{1,20}与[^与，。！？：:]{1,20}", title):
-        return "X 与 Y"
+    if re.fullmatch(r"[^与和，。！？：:]{1,20}[与和][^与和，。！？：:]{1,20}", title):
+        return "X 与/和 Y"
+    colon = COLON_TITLE_RE.fullmatch(title)
+    if colon and not ENUM_TITLE_PREFIX_RE.search(colon[1].strip()):
+        return "甲：乙"
     match = re.match(r"^(如何|为什么|怎样|什么是)", title)
     return match[1] if match else ""
 
@@ -248,6 +264,9 @@ def add_section_findings(path: str, text: str, findings: list[Finding]) -> None:
     siblings: dict[tuple[int, int], list[Section]] = {}
     section = Section(0, "")
     packed = []
+    paired_labels = []
+    arrow_chains = []
+    abstract_counts = []
     for number, raw in prose_lines(text):
         line = raw.strip()
         if raw.startswith("\t") or not line or "|" in line or re.fullmatch(r"[-*_]{3,}", line):
@@ -261,11 +280,19 @@ def add_section_findings(path: str, text: str, findings: list[Finding]) -> None:
             stack.append((level, number))
             section = Section(number, title_frame(heading[2]))
             siblings.setdefault((parent, level), []).append(section)
+            if ABSTRACT_COUNT_RE.search(heading[2]):
+                abstract_counts.append(number)
             continue
 
         item = ITEM_RE.match(line)
         body = item[1] if item else line
         section.tail = number if TRADEOFF_RE.match(body) else 0
+        if ABSTRACT_COUNT_RE.search(body):
+            abstract_counts.append(number)
+        arrows = len(ARROW_RE.findall(body))
+        compact_body = re.sub(r"\s+", "", body)
+        if arrows >= 3 or (arrows >= 2 and len(compact_body) >= 45):
+            arrow_chains.append(number)
         if not item:
             if not section.items:
                 section.intro_lines += bool(re.search(f"[{CJK}]", line))
@@ -276,10 +303,15 @@ def add_section_findings(path: str, text: str, findings: list[Finding]) -> None:
         if indent < section.indent:
             section.indent = indent
             section.items = section.labels = 0
+        label_match = LABEL_RE.match(body)
         if indent == section.indent:
             section.items += 1
-            section.labels += bool(LABEL_RE.match(body))
-        for sentence in re.split(r"[。！？]", re.sub(r"\s+", "", body)):
+            section.labels += bool(label_match)
+        if label_match:
+            label_text = label_match[1].strip()
+            if PAIRED_TEXT_RE.fullmatch(label_text) and not PAIRED_COMPARE_RE.search(label_text):
+                paired_labels.append(number)
+        for sentence in re.split(r"[。！？]", compact_body):
             if len(sentence) >= 48 and len(re.findall("[；;]", sentence)) >= 3:
                 packed.append(number)
                 break
@@ -290,6 +322,12 @@ def add_section_findings(path: str, text: str, findings: list[Finding]) -> None:
 
     if packed:
         report(packed, "packed_list_item", "单条列表用多个分号串起长句。核对各分句是否属于同一件事。")
+    if len(paired_labels) >= 2:
+        report(paired_labels, "paired_label", "列表加粗前缀反复使用“甲与乙 / 甲和乙”。核对两者是否真为并列，否则改写具体关系或拆开。")
+    if arrow_chains:
+        report(arrow_chains, "arrow_chain", "行内连续箭头串烧。有先后顺序时拆成有序列表，无顺序时拆成无序列表。")
+    if len(abstract_counts) >= 2:
+        report(abstract_counts, "abstract_count", "抽象报数壳（如“三个关键细节”“五个设计边界”）。直接陈述具体内容，少提前报数。")
 
     for group in siblings.values():
         for frame, run in groupby(group, key=lambda s: s.frame):

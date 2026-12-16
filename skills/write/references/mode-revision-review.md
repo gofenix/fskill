@@ -12,6 +12,7 @@ What a polish pass tends to lose, and what to check before keeping a hunk:
 - **A concrete number or name blurred.** "All 850 are free to read" becomes "click into any app to read it". Restore the specific.
 - **A different assignment.** A target design becomes a rollout plan, or an example from another system becomes a required component. Compare headings, diagrams and conclusions with the brief. Quote the change in scope and restore the original question.
 - **A decision the author never made.** Check new framing words against the thesis and trace commitments and conclusions to the source. If “could” became “will” or a proposal became a shipped feature, restore the original certainty and timing. Flag an unsupported design choice without ruling on its technical merits.
+- **Forced pairing or hollow restatement.** Distinct or causal points collapsed into a flat "X 与 Y / X 和 Y" title or label (or a mechanical "与 → 及" swap that drops half the substance), or a core section trimmed into generic restatement of earlier sections without new information. Restore the actual relationship or split the points.
 - **Doubled phrasing introduced by the edit.** The same noun twice in one sentence, or a closing call-to-action that repeats the ask in the previous paragraph.
 
 Accept the edits that are better: typo and grammar fixes, a truer opening motivation, a run-on that genuinely misread. Judge each hunk on its merits rather than defending either version; reverting every hunk is valid when each edit loses meaning or makes the prose worse.
