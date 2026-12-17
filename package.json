@@ -1,6 +1,6 @@
 {
   "name": "@gofenix/fskill",
-  "version": "4.0.1",
+  "version": "4.0.2",
   "description": "fskill engineering skills for Claude Code, Codex, Antigravity, OpenCode, Pi, and compatible coding agents.",
   "license": "MIT",
   "repository": {
