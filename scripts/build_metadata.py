@@ -463,30 +463,29 @@ def main() -> int:
 
     if args.check:
         drift = False
-        for generated_path, expected, label in generated_json_files:
-            actual = generated_path.read_text() if generated_path.exists() else ""
-            if actual != expected:
-                rel = generated_path.relative_to(root).as_posix()
-                print(
-                    f"DRIFT: {rel} is out of sync with VERSION + "
-                    f"SKILL.md frontmatter.\n"
-                    f"Run scripts/build_metadata.py (no flags) to regenerate.",
-                    file=sys.stderr,
-                )
-                sys.stderr.write(diff(rel, expected, actual))
-                drift = True
+
+        def compare(rel, expected, actual, reason):
+            nonlocal drift
+            if actual == expected:
+                return
+            drift = True
+            print(
+                f"DRIFT: {rel} {reason}.\n"
+                "Run scripts/build_metadata.py (no flags) to regenerate.",
+                file=sys.stderr,
+            )
+            render_diff = bytes_diff if isinstance(expected, bytes) else diff
+            sys.stderr.write(render_diff(rel, expected, actual))
+
+        for path, expected, _ in generated_json_files:
+            actual = path.read_text() if path.exists() else ""
+            compare(path.relative_to(root).as_posix(), expected, actual,
+                    "is out of sync with VERSION + SKILL.md frontmatter")
         for rel, expected in codex_plugin_tree.items():
             path = root / rel
             actual = path.read_bytes() if path.exists() else b""
-            if actual != expected:
-                print(
-                    f"DRIFT: {rel} is out of sync with repository skills "
-                    f"and Codex plugin metadata.\n"
-                    f"Run scripts/build_metadata.py (no flags) to regenerate.",
-                    file=sys.stderr,
-                )
-                sys.stderr.write(bytes_diff(rel, expected, actual))
-                drift = True
+            compare(rel, expected, actual,
+                    "is out of sync with repository skills and Codex plugin metadata")
         if (root / "plugins" / "fskill").exists():
             print(
                 "DRIFT: plugins/fskill duplicates skills/.\n"
@@ -494,55 +493,19 @@ def main() -> int:
                 file=sys.stderr,
             )
             drift = True
-        if readme_actual != readme_rendered:
-            print(
-                "DRIFT: README.md installer URLs must use latest release assets.\n"
-                f"Run scripts/build_metadata.py (no flags) to regenerate.",
-                file=sys.stderr,
-            )
-            sys.stderr.write(diff("README.md", readme_rendered, readme_actual))
-            drift = True
-        if package_actual != package_rendered:
-            print(
-                f"DRIFT: package.json is out of sync with VERSION v{version} "
-                f"and Pi package metadata.\n"
-                f"Run scripts/build_metadata.py (no flags) to regenerate.",
-                file=sys.stderr,
-            )
-            sys.stderr.write(diff("package.json", package_rendered, package_actual))
-            drift = True
+        compare("README.md", readme_rendered, readme_actual,
+                "installer URLs must use latest release assets")
+        compare("package.json", package_rendered, package_actual,
+                f"is out of sync with VERSION v{version} and Pi package metadata")
         for rel, expected in codex_policies.items():
             path = root / rel
             actual = path.read_bytes() if path.exists() else b""
-            if actual != expected:
-                print(
-                    f"DRIFT: {rel} is out of sync with "
-                    f"{shared_asset_source(rel)}.\n"
-                    f"Run scripts/build_metadata.py (no flags) to regenerate.",
-                    file=sys.stderr,
-                )
-                sys.stderr.write(bytes_diff(rel, expected, actual))
-                drift = True
+            compare(rel, expected, actual, f"is out of sync with {shared_asset_source(rel)}")
         for script, field_label, actual, rendered_script in script_pairs:
-            if actual != rendered_script:
-                label = script.relative_to(root).as_posix()
-                print(
-                    f"DRIFT: {label} {field_label} is not pinned to v{version}.\n"
-                    f"Run scripts/build_metadata.py (no flags) to regenerate.",
-                    file=sys.stderr,
-                )
-                sys.stderr.write(diff(label, rendered_script, actual))
-                drift = True
-        if dispatcher_actual != dispatcher_rendered:
-            label = dispatcher_target.relative_to(root).as_posix()
-            print(
-                f"DRIFT: {label} routing table is out of sync with "
-                f"SKILL.md dispatch_intent frontmatter.\n"
-                f"Run scripts/build_metadata.py (no flags) to regenerate.",
-                file=sys.stderr,
-            )
-            sys.stderr.write(diff(label, dispatcher_rendered, dispatcher_actual))
-            drift = True
+            compare(script.relative_to(root).as_posix(), rendered_script, actual,
+                    f"{field_label} is not pinned to v{version}")
+        compare(dispatcher_target.relative_to(root).as_posix(), dispatcher_rendered, dispatcher_actual,
+                "routing table is out of sync with SKILL.md dispatch_intent frontmatter")
         if drift:
             return 1
         for generated_path, _, _ in generated_json_files:
