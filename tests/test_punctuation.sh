@@ -5,13 +5,13 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/test_helpers.sh"
 
-CHECKER="$ROOT/skills/write/scripts/check-punctuation.sh"
+CHECKER="$ROOT/skills/write/scripts/check_punctuation.py"
 tmpdir=$(make_tmpdir)
 
 run_check() {
   local dest="$1"
   shift
-  bash "$CHECKER" "$@" >"$dest" 2>&1
+  python3 "$CHECKER" "$@" >"$dest" 2>&1
 }
 
 printf '%s\n' '这是一句中文。下一句也正常。' > "$tmpdir/clean.md"
@@ -48,7 +48,7 @@ grep -q '全角空格' "$tmpdir/wide.out"
 
 # AI-flavor checker: skip fenced code blocks for dense_hen_judgments / over_even_paragraphs,
 # and allow progressive "不只是 ... 更是 ..." phrasing per skills/write/references/write-zh.md.
-FLAVOR_CHECKER="$ROOT/skills/write/scripts/check-ai-flavor.sh"
+FLAVOR_CHECKER="$ROOT/skills/write/scripts/check_ai_flavor.py"
 cat > "$tmpdir/flavor-clean.md" <<'MD'
 # 标题
 
@@ -70,7 +70,7 @@ cat > "$tmpdir/flavor-clean.md" <<'MD'
 第五段测试代码块里的占位正文内容，用来确认超过二十四个字符的段落。
 ```
 MD
-bash "$FLAVOR_CHECKER" --lang zh "$tmpdir/flavor-clean.md" > "$tmpdir/flavor-clean.out" 2>&1
+python3 "$FLAVOR_CHECKER" --lang zh "$tmpdir/flavor-clean.md" > "$tmpdir/flavor-clean.out" 2>&1
 grep -q 'ai flavor check: ok' "$tmpdir/flavor-clean.out"
 
 echo "punctuation smoke: ok"

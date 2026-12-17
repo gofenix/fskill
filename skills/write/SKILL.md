@@ -34,8 +34,8 @@ dispatch_intent: "中英文写作润色、改稿对照、发布说明与本地�
 待审文本来自文件或将写回文件时，定位当前技能根目录为 `SKILL_DIR`（Desktop 合包为包根下 `skills/write`），运行：
 
 ```bash
-bash "$SKILL_DIR/scripts/check-punctuation.sh" --lang auto <file>
-bash "$SKILL_DIR/scripts/check-ai-flavor.sh" --lang zh <file>
+python3 "$SKILL_DIR/scripts/check_punctuation.py" --lang auto <file>
+python3 "$SKILL_DIR/scripts/check_ai_flavor.py" --lang zh <file>
 ```
 
 脚本只提供线索，命中要看上下文，零命中也要通读，不能据此断言已无 AI 味。短消息润色无需建临时文件。涉及文件修改后先读 `git status --short --branch -uall`，用户手改过的删减坚决保留。

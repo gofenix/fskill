@@ -12,7 +12,8 @@ def test_write_and_read_helpers_stay_inside_the_skill_directory():
         ROOT / "skills" / "learn" / "references" / "read-methods.md"
     ).read_text(encoding="utf-8")
 
-    assert 'bash "$SKILL_DIR/scripts/check-punctuation.sh"' in write
+    assert 'python3 "$SKILL_DIR/scripts/check_punctuation.py"' in write
+    assert 'python3 "$SKILL_DIR/scripts/check_ai_flavor.py"' in write
     assert "不要在目标项目里寻找同名脚本" in methods
     assert 'bash "$SKILL_DIR/scripts/fetch.sh"' in methods
     for text in (write, methods):

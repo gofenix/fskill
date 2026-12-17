@@ -39,6 +39,9 @@ for required in \
   skills/write/references/write-zh.md \
   skills/write/references/mode-revision-review.md \
   skills/check/scripts/incident_ledger.py \
+  skills/write/scripts/check_ai_flavor.py \
+  skills/write/scripts/check_punctuation.py \
+  skills/health/scripts/health-runtime.sh \
   skills/health/scripts/guidance_probe.py \
   skills/health/scripts/guidance_budget.py \
   skills/check/scripts/audit_signals.py \
@@ -58,6 +61,11 @@ done
 
 # Allowlist contract: build-only files and retired rules never ship.
 for forbidden in \
+  skills/write/scripts/check-ai-flavor.sh \
+  skills/write/scripts/check-punctuation.sh \
+  skills/check/scripts/run-tests.sh \
+  skills/health/scripts/wizard-template.sh \
+  skills/health/scripts/wizard_config.py \
   skills/learn/scripts/deepseek.py \
   .gitignore \
   Makefile \
@@ -107,5 +115,17 @@ reviews=$(unzip -p "$tmpdir/fskill.zip" skills/check/references/review-patterns.
 [[ "$reviews" == *'[事故台账](skills/check/references/incident-ledger.md)'* ]] || {
   echo "nested reference should qualify a same-directory link"; exit 1
 }
+
+# Run the bundled helpers from a separate project, outside the checkout.
+unzip -q "$tmpdir/fskill.zip" -d "$tmpdir/installed"
+mkdir "$tmpdir/project"
+(
+  cd "$tmpdir/project"
+  printf '%s\n' '这是一句中文。' > README.md
+  helpers="$tmpdir/installed/skills"
+  python3 "$helpers/write/scripts/check_punctuation.py" --lang auto README.md | grep -Fx 'punctuation check: ok'
+  python3 "$helpers/write/scripts/check_ai_flavor.py" --lang zh README.md | grep -Fx 'ai flavor check: ok'
+  bash "$helpers/health/scripts/check-doc-refs.sh" . | grep -Fx 'doc references: ok'
+)
 
 echo "package smoke: ok"
