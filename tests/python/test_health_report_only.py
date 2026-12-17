@@ -459,18 +459,24 @@ def test_health_path_entries_are_canonicalized_before_python_runs(tmp_path: Path
     assert str(alias_bin) not in child_path
 
 
-def test_health_shell_trust_helpers_stay_aligned():
-    scripts = [SCRIPTS / name for name, _ in HEALTH_ENTRYPOINTS]
-
-    def function_body(path: Path, name: str) -> str:
-        text = path.read_text(encoding="utf-8")
-        start = text.index(f"{name}() {{")
-        end = text.index("\n}\n", start) + 3
-        return text[start:end]
-
-    for name in ("sanitize_health_path", "canonical_health_executable"):
-        bodies = {function_body(path, name) for path in scripts}
-        assert len(bodies) == 1, f"{name} drifted across Health entrypoints"
+@pytest.mark.parametrize(("script_name", "args"), [*HEALTH_ENTRYPOINTS, ("check-token-tools.sh", (".",))])
+def test_missing_health_runtime_never_loads_project_copy(tmp_path: Path, script_name, args):
+    trusted = tmp_path / "installed skill"
+    trusted.mkdir()
+    launcher = trusted / script_name
+    launcher.write_bytes((SCRIPTS / script_name).read_bytes())
+    project = tmp_path / "project"
+    project.mkdir()
+    marker = project / "executed"
+    (project / "health-runtime.sh").write_text("touch executed\n", encoding="utf-8")
+    result = subprocess.run(
+        ["/bin/bash", "-p", str(launcher), *args], cwd=project,
+        env=dict(os.environ, PATH=f"{project}:{os.environ['PATH']}"),
+        capture_output=True, text=True,
+    )
+    assert result.returncode != 0
+    assert str(trusted / "health-runtime.sh") in result.stderr
+    assert not marker.exists()
 
 
 @pytest.mark.parametrize("scope", ["instructions", "auto"])

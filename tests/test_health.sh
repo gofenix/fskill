@@ -375,7 +375,7 @@ mkdir -p "$fsmonitor_repo"
 lookalike_repo="$tmpdir/lookalike"
 trusted_health="$tmpdir/trusted-health/scripts"
 mkdir -p "$lookalike_repo/skills/health/scripts" "$trusted_health"
-cp "$ROOT/skills/health/scripts/collect-data.sh" "$trusted_health/collect-data.sh"
+cp "$ROOT/skills/health/scripts/"{collect-data,health-runtime}.sh "$trusted_health/"
 for helper in check-agent-context.sh check-maintainability.sh; do
   printf '%s\n' \
     '#!/usr/bin/env bash' \
