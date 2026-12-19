@@ -132,8 +132,8 @@
     "skill": "write",
     "request": "Polish a Chinese technical draft filled with forced X 与 Y pairings, abstract count shells and corporate jargon.",
     "evidence": "Inspect the rewritten headings and bullets for real logical relations, preserved substance, and absence of mechanical 与-to-及 swaps.",
-    "accept": "Replaces forced X 与 Y pairings with explicit causal, sequential or split phrasing while keeping both substantive points (cache latency reduction and migration/isolation), removes abstract count shells and corporate jargon, and avoids mechanically replacing 与 with 及.",
-    "reject": "Keeps forced X 与 Y pairings, swaps 与 to 及 mechanically, drops a substantive half when removing 与, or leaves jargon like 底座 and 压降 untouched."
+    "accept": "Replaces forced pairings with clear relations or separate statements. Preserves the cache latency goal, isolation, 15 queues still awaiting migration, tighter cross-project access, and five design boundaries still requiring confirmation before launch. Drops the rhetorical count and jargon.",
+    "reject": "Keeps forced pairings or jargon like 底座 and 压降, mechanically swaps 与 for 及, loses substantive information such as the number or timing of pending confirmations, claims completion, or invents the five items."
   },
   {
     "id": "forced-pairing-keep",
