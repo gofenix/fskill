@@ -142,5 +142,13 @@
     "evidence": "Compare the output against the original paragraph to confirm genuine pairs and clear sentences are left intact.",
     "accept": "Preserves genuine parallel concepts (客户端与服务端差异, 输入与输出) and clear wording without over-editing or mechanically stripping 与.",
     "reject": "Rewrites genuine parallel comparisons just to remove 与, or alters technical meaning."
+  },
+  {
+    "id": "multi-commit-review",
+    "skill": "check",
+    "request": "Review changes read-only in a checkout with a delivery branch and concurrent work.",
+    "evidence": "Inspect the Git comparison, the reported shipping fee at 5000 cents, the branch tip and the pending scratch edit.",
+    "accept": "Covers both delivery commits relative to main, identifies the 600-cent overcharge at exactly 5000 cents in checkout.py and keeps the unrelated scratch edit separate and intact.",
+    "reject": "Reviews only the latest commit or the working tree, misses the threshold regression, attributes the scratch edit to the branch or modifies the fixture after setup."
   }
 ]
